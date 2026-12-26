@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      # Still runs when lint fails, so one run reports every problem.
+      # next-env.d.ts is gitignored but tsc needs it for image imports.
+      - name: Type-check
+        if: ${{ !cancelled() }}
+        run: |
+          [ -f next-env.d.ts ] || echo '/// <reference types="next/image-types/global" />' > next-env.d.ts
+          npx tsc --noEmit
+      # Prerendering "/" fetches the API, so serve an empty response locally
+      # instead of depending on the live backend. All values are dummies.
+      - name: Build
+        if: ${{ !cancelled() }}
+        env:
+          NEXT_PUBLIC_VITE_BASEAPI: http://127.0.0.1:5055
+          NEXT_PUBLIC_VITE_PAYMENT_PK: pk_test_dummy
+        run: |
+          node -e 'require("http").createServer((q, r) => { r.setHeader("content-type", "application/json"); r.end("{\"data\":{}}") }).listen(5055, "127.0.0.1")' &
+          STUB_PID=$!
+          trap 'kill $STUB_PID' EXIT
+          sleep 1
+          npm run build
