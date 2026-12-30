@@ -6,7 +6,7 @@ import { ChangePasswordForm } from "@/components/form/ChangePassword";
 import { ResetPasswordForm } from "@/components/form/ResetPassword";
 import { useSearchParams } from "next/navigation";
 
-const page = () => {
+const Page = () => {
     const searchParams = useSearchParams();
     const token = searchParams.get('token');
   return (
@@ -25,4 +25,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default Page;

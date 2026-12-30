@@ -18,7 +18,7 @@ export default async function ExploreUsers() {
             <div className="users">
                 {alluser?.data?.filter((item: any) => !userFollowing.includes(item._id) && (user?.data?._id !== item._id)).length === 0 && <p>No Available Users to follow</p>}
                 {alluser?.data?.filter((item: any) => !userFollowing.includes(item._id) && (user?.data?._id !== item._id)).map((item: any) => (
-                    <div className="user__single flex gap-2 justify-between items-center my-5">
+                    <div key={item._id} className="user__single flex gap-2 justify-between items-center my-5">
                         <div className="user flex items-center gap-2">
                             <Image
                                 className="rounded-full border-2 border-secondary"

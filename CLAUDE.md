@@ -21,7 +21,7 @@ Social app where pet owners share tips and stories, follow each other, comment, 
 | Build | `npm run build` (needs a reachable API: prerendering `/` fetches it) |
 | Serve the build | `npm start` |
 | Type-check | `npx tsc --noEmit` (needs `next-env.d.ts`, created by `npm run dev` or `npm run build`) |
-| Lint | `npm run lint` is **broken**: it stops at a setup prompt, because Next 14 does not read `eslint.config.js` and that file imports packages that are not installed |
+| Lint | `npm run lint` (config in `.eslintrc.json`; `npm run build` also fails on lint errors) |
 | Format | not configured |
 | Tests | not configured |
 

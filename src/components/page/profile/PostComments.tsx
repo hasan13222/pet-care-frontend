@@ -69,7 +69,7 @@ const PostComments = ({ postInfo }: any) => {
       <div className="comments my-2">
         {postInfo.comments.length > 0 && <h2 className="text-base font-medium">Comments</h2>}
         {postInfo.comments.map((comment: any) => (
-          <div className="comment_single border-b my-2">
+          <div key={comment._id} className="comment_single border-b my-2">
             <div className="comment_header">
               <div className="user flex items-start gap-2">
                 <Image
@@ -192,8 +192,8 @@ const PostComments = ({ postInfo }: any) => {
                       )}
                     </div>
                   </div>
-                  {postInfo?.replies?.filter((item: any) => comment?._id === item?.commentId).map((item: any) => (
-                    <CommentReply reply={item} postId={postInfo?._id} commentId={comment?._id} />
+                  {postInfo?.replies?.filter((item: any) => comment?._id === item?.commentId).map((item: any, index: number) => (
+                    <CommentReply key={item?._id ?? index} reply={item} postId={postInfo?._id} commentId={comment?._id} />
                   ))}
                 </div>
 

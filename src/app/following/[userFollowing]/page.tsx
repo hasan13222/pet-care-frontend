@@ -12,7 +12,7 @@ export default async function page({params}:any) {
                 {user?.following.length === 0 && <p>{user?.name} is not following anyone</p>}
                 <ul className="flex flex-col gap-2 min-w-[310px]">
                     {user?.following?.map((item: { name: string, profile_picture: string, _id: string }) => (
-                        <li className="p-2 rounded-md hover:bg-gray-300/20 flex gap-2 items-center justify-between"> <Link className="flex gap-2 items-center " href={`/profile/${item._id}`}><Image className="rounded-full" alt="profile" width={40} height={40} src={item?.profile_picture || avatar} /> <span>{item?.name}</span></Link> <FollowUser userId={item._id}/> </li>
+                        <li key={item._id} className="p-2 rounded-md hover:bg-gray-300/20 flex gap-2 items-center justify-between"> <Link className="flex gap-2 items-center " href={`/profile/${item._id}`}><Image className="rounded-full" alt="profile" width={40} height={40} src={item?.profile_picture || avatar} /> <span>{item?.name}</span></Link> <FollowUser userId={item._id}/> </li>
                     ))}
                 </ul>
             </div>

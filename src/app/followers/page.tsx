@@ -14,7 +14,7 @@ export default async function page() {
                 {followers?.data?.length === 0 && <p>You have no followers</p>}
                 <ul className="flex flex-col gap-2 min-w-[310px]">
                     {followers?.data?.map((item: { name: string, profile_picture: string, _id: string }) => (
-                        <li className="p-2 rounded-md hover:bg-gray-300/20"> <Link className="flex gap-2 items-center" href={`/profile/${item._id}`}><Image className="rounded-full" alt="profile" width={40} height={40} src={item?.profile_picture || avatar} /> <span>{item?.name}</span></Link> </li>
+                        <li key={item._id} className="p-2 rounded-md hover:bg-gray-300/20"> <Link className="flex gap-2 items-center" href={`/profile/${item._id}`}><Image className="rounded-full" alt="profile" width={40} height={40} src={item?.profile_picture || avatar} /> <span>{item?.name}</span></Link> </li>
                     ))}
                 </ul>
             </div>
