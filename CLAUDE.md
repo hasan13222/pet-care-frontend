@@ -95,7 +95,7 @@ CI (`.github/workflows/ci.yml`) runs lint, type-check and build on every pull re
 
 ## Guardrails
 
-- Never read out, log or commit secrets. `.env` is currently tracked by git: do not add values to it; use `.env.local`, which is ignored.
+- Never read out, log or commit secrets. Keep local values in `.env.local`; it and `.env` are ignored by git. Never force-add either (old commits still contain `.env`).
 - Never log access or refresh tokens.
 - Never edit `.next/`, `next-env.d.ts` or `package-lock.json` by hand.
 - Ask before adding or upgrading dependencies, or changing auth (`src/middleware.ts`, `src/services/authService`, `src/lib/axiosInstance.ts`), payment (`src/components/shared/SinglePost.tsx`, `src/app/provider.tsx`) or deployment code.
@@ -105,4 +105,4 @@ CI (`.github/workflows/ci.yml`) runs lint, type-check and build on every pull re
 - Never merge branches or pull requests; leave merging to the user.
 - Keep changes to the task; no unrelated refactors.
 - Validate form input with Zod. Post and comment HTML is rendered unsanitized through `html-react-parser`; do not add new places that render user HTML without sanitizing it.
-- Before calling work done, run `npx tsc --noEmit` and `npm run build`, and report failures honestly.
+- Before calling work done, run `npm run lint`, `npx tsc --noEmit` and `npm run build`, and report failures honestly.
