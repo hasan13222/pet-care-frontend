@@ -7,8 +7,8 @@ const PostImage = ({ postImages }: any) => {
   return (
     <>
       <div className={`images grid ${postImages?.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
-        {postImages.map((item: string) => (
-          <Image className="object-cover w-full max-h-[200px]" src={item} width={250} height={200} alt="post attachment" />
+        {postImages.map((item: string, index: number) => (
+          <Image key={index} className="object-cover w-full max-h-[200px]" src={item} width={250} height={200} alt="post attachment" />
         ))}
       </div>
     </>

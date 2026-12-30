@@ -39,7 +39,7 @@ const Posts = () => {
         endMessage={<p>No more data to load.</p>}
       >
         {items?.data.map((item: any) => (
-          <SinglePost postInfo={item} />
+          <SinglePost key={item._id} postInfo={item} />
         ))}
       </InfiniteScroll>
       {isError && <p>Error: {error?.message}</p>}
