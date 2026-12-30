@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { AxiosError, type InternalAxiosRequestConfig } from "axios";
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createCookieStore } from "../../helpers/cookies";
 
 const { getNewAccessToken, jar } = vi.hoisted(() => ({
@@ -53,15 +53,59 @@ it("does not refresh the token for errors other than 401", async () => {
   expect(getNewAccessToken).not.toHaveBeenCalled();
 });
 
-// Known bug: getNewAccessToken returns the token itself, but the interceptor
-// reads `res.data.accessToken`. When fixed, this test starts to fail; change
-// `it.fails` to `it`.
-it.fails("refreshes the token and retries once after a 401", async () => {
-  getNewAccessToken.mockResolvedValue("renewed");
-  adapter
-    .mockImplementationOnce((config) => reply(config, 401))
-    .mockImplementationOnce((config) => reply(config, 200));
+describe("after a 401", () => {
+  const failOnce = () =>
+    adapter
+      .mockImplementationOnce((config) => reply(config, 401))
+      .mockImplementation((config) => reply(config, 200));
 
-  await expect(axiosSecure.get("/x")).resolves.toMatchObject({ status: 200 });
-  expect(jar.store.get("accessToken")?.value).toBe("renewed");
+  beforeEach(() => jar.store.set("accessToken", "old"));
+
+  it("refreshes the token and retries", async () => {
+    getNewAccessToken.mockResolvedValue("renewed");
+    failOnce();
+
+    const { config } = await axiosSecure.get("/x");
+
+    expect(config.headers.Authorization).toBe("Bearer renewed");
+    expect(jar.store.get("accessToken")?.value).toBe("renewed");
+    expect(adapter).toHaveBeenCalledTimes(2);
+  });
+
+  // Next.js throws when a server component sets a cookie while rendering.
+  it("still retries with the new token where cookies are read-only", async () => {
+    getNewAccessToken.mockResolvedValue("renewed");
+    vi.spyOn(jar.store, "set").mockImplementation(() => {
+      throw new Error("Cookies can only be modified in a Server Action");
+    });
+    failOnce();
+
+    const { config } = await axiosSecure.get("/x");
+
+    expect(config.headers.Authorization).toBe("Bearer renewed");
+  });
+
+  it("retries only once", async () => {
+    getNewAccessToken.mockResolvedValue("renewed");
+    adapter.mockImplementation((config) => reply(config, 401));
+
+    await expect(axiosSecure.get("/x")).rejects.toMatchObject({
+      response: { status: 401 },
+    });
+    expect(adapter).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["has expired", () => getNewAccessToken.mockResolvedValue(null)],
+    ["is refused", () => getNewAccessToken.mockRejectedValue(new Error("revoked"))],
+  ])("reports the 401 when the refresh token %s", async (_name, arrange) => {
+    arrange();
+    adapter.mockImplementation((config) => reply(config, 401));
+
+    await expect(axiosSecure.get("/x")).rejects.toMatchObject({
+      response: { status: 401 },
+    });
+    expect(adapter).toHaveBeenCalledTimes(1);
+    expect(jar.store.get("accessToken")?.value).toBe("old");
+  });
 });

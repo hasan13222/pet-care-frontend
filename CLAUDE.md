@@ -78,7 +78,7 @@ tests/e2e/post.e2e.test.ts                      # full user flow in a browser
 tests/helpers/                                  # shared setup; mockApi.mjs is the fake backend
 ```
 
-- **Unit:** logic and edge cases of one unit; no network. `it.fails` marks a known bug: when you fix it, change it to `it`.
+- **Unit:** logic and edge cases of one unit; no network.
 - **E2E:** organized by user flow. Runs against `tests/helpers/mockApi.mjs`; add the endpoints a new flow needs there. Import `test` from `tests/helpers/e2e.ts`, which blocks outside requests such as Stripe and imgbb.
 - A new feature needs unit tests for its logic and an e2e test for its main flow. A bug fix needs a test that fails without the fix.
 

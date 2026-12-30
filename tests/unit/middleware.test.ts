@@ -1,26 +1,60 @@
 // @vitest-environment node
 import { NextRequest } from "next/server";
-import { expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeJwt } from "../helpers/jwt.mjs";
 
-const getCurrentUser = vi.hoisted(() => vi.fn());
-vi.mock("@/services/authService", () => ({ getCurrentUser }));
+const getNewAccessToken = vi.hoisted(() => vi.fn());
+vi.mock("@/services/authService", () => ({ getNewAccessToken }));
 
 import { config, middleware } from "@/middleware";
 
-const request = new NextRequest("http://localhost/profile");
+const visit = (accessToken?: string) =>
+  middleware(
+    new NextRequest("http://localhost/profile", {
+      headers: accessToken ? { cookie: `accessToken=${accessToken}` } : {},
+    }),
+  );
+
+beforeEach(() => {
+  getNewAccessToken.mockReset();
+});
 
 it("redirects logged-out users to /login", async () => {
-  getCurrentUser.mockResolvedValue(null);
-  const response = await middleware(request);
+  const response = await visit();
   expect(response.status).toBe(307);
   expect(response.headers.get("location")).toBe("http://localhost/login");
 });
 
-it("lets logged-in users through", async () => {
-  getCurrentUser.mockResolvedValue({ email: "owner@example.com" });
-  const response = await middleware(request);
-  expect(response.headers.get("location")).toBeNull();
+it("lets users with a valid token through without renewing it", async () => {
+  const response = await visit(fakeJwt());
   expect(response.headers.get("x-middleware-next")).toBe("1");
+  expect(getNewAccessToken).not.toHaveBeenCalled();
+});
+
+describe("with an expired access token", () => {
+  const expired = fakeJwt({ expiresIn: -60 });
+
+  it("gives the renewed token to both the page and the browser", async () => {
+    const renewed = fakeJwt();
+    getNewAccessToken.mockResolvedValue(renewed);
+
+    const response = await visit(expired);
+
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(response.headers.get("x-middleware-request-cookie")).toBe(
+      `accessToken=${renewed}`,
+    );
+    expect(response.cookies.get("accessToken")?.value).toBe(renewed);
+  });
+
+  it.each([
+    ["has expired", () => getNewAccessToken.mockResolvedValue(null)],
+    ["is refused", () => getNewAccessToken.mockRejectedValue(new Error("revoked"))],
+  ])("redirects to /login when the refresh token %s", async (_name, arrange) => {
+    arrange();
+    const response = await visit(expired);
+    expect(response.headers.get("location")).toBe("http://localhost/login");
+  });
 });
 
 it("covers the home and profile pages", () => {
