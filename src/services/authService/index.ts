@@ -42,7 +42,11 @@ export const getCurrentUser = async () => {
     decodedToken = await jwtDecode(accessToken);
     const isTokenExpired = decodedToken.exp * 1000 < Date.now();
     if (isTokenExpired) {
-      const token = await getNewAccessToken();
+      // A session that cannot be renewed counts as logged out.
+      const token = await getNewAccessToken().catch(() => null);
+      if (!token) {
+        return null;
+      }
       cookies().set("accessToken", token);
       decodedToken = await jwtDecode(token);
       return decodedToken;
@@ -56,7 +60,10 @@ export const getCurrentUser = async () => {
 export const getNewAccessToken = async () => {
   try {
     const refreshToken = cookies().get("refreshToken")?.value;
-    const decodedToken = jwtDecode(refreshToken as string);
+    if (!refreshToken) {
+      return null;
+    }
+    const decodedToken = jwtDecode(refreshToken);
     const isTokenExpired = decodedToken.exp! * 1000 < Date.now();
     if (isTokenExpired) {
       return null;

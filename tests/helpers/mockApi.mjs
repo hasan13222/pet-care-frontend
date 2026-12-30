@@ -43,6 +43,7 @@ const routes = [
     body.email === me.email && body.password === "secret"
       ? { token: fakeJwt({ email: me.email }), refreshToken: fakeJwt(), data: me }
       : { status: 401 }],
+  ["POST", /^\/api\/auth\/refresh-token$/, () => ({ data: { token: fakeJwt({ email: me.email }) } })],
   ["POST", /^\/api\/auth\/signup$/, ({ body }) => ({ data: body })],
   ["GET", /^\/api\/users$/, () => ({ data: [me, friend] })],
   ["GET", /^\/api\/users\/followers\/\w+$/, () => ({ data: [] })],
@@ -60,6 +61,14 @@ const routes = [
   }, "auth"],
 ];
 
+/** Accepts any unexpired token, except one a test marked with `rejected`. */
+function isAccepted(authorization = "") {
+  const claims = authorization.match(/^Bearer [^.]+\.([^.]+)\./)?.[1];
+  if (!claims) return false;
+  const { exp, rejected } = JSON.parse(Buffer.from(claims, "base64url").toString());
+  return !rejected && exp * 1000 > Date.now();
+}
+
 createServer(async (req, res) => {
   let raw = "";
   for await (const chunk of req) raw += chunk;
@@ -69,7 +78,7 @@ createServer(async (req, res) => {
   let result = { status: 404 };
   if (route) {
     const [, pattern, handler, auth] = route;
-    const loggedIn = /^Bearer .+\..+\./.test(req.headers.authorization ?? "");
+    const loggedIn = isAccepted(req.headers.authorization);
     result =
       auth && !loggedIn
         ? { status: 401 }

@@ -82,11 +82,23 @@ describe("getCurrentUser", () => {
     expect(jar.store.get("accessToken")?.value).toBe(renewed);
   });
 
-  // Known bug: it decodes the null token and throws. When fixed, this test
-  // starts to fail; change `it.fails` to `it`.
-  it.fails("returns null when both tokens have expired", async () => {
+  it("returns null when both tokens have expired", async () => {
     jar.store.set("accessToken", fakeJwt({ expiresIn: -60 }));
     jar.store.set("refreshToken", fakeJwt({ expiresIn: -60 }));
+
+    await expect(getCurrentUser()).resolves.toBeNull();
+  });
+
+  it("returns null when the access token has expired and there is no refresh token", async () => {
+    jar.store.set("accessToken", fakeJwt({ expiresIn: -60 }));
+
+    await expect(getCurrentUser()).resolves.toBeNull();
+  });
+
+  it("returns null when the API refuses to renew the token", async () => {
+    jar.store.set("accessToken", fakeJwt({ expiresIn: -60 }));
+    jar.store.set("refreshToken", fakeJwt());
+    axiosPublic.mockRejectedValue(new Error("revoked"));
 
     await expect(getCurrentUser()).resolves.toBeNull();
   });
@@ -115,7 +127,14 @@ describe("getNewAccessToken", () => {
     expect(axiosPublic).not.toHaveBeenCalled();
   });
 
-  it("throws when there is no refresh token", async () => {
+  it("returns null when there is no refresh token", async () => {
+    await expect(getNewAccessToken()).resolves.toBeNull();
+    expect(axiosPublic).not.toHaveBeenCalled();
+  });
+
+  it("throws when the API refuses to renew the token", async () => {
+    jar.store.set("refreshToken", fakeJwt());
+    axiosPublic.mockRejectedValue(new Error("revoked"));
     await expect(getNewAccessToken()).rejects.toThrow(
       "Failed to get new access token",
     );
