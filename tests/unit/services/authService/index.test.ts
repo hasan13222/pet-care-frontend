@@ -1,0 +1,144 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createCookieStore } from "../../../helpers/cookies";
+import { fakeJwt } from "../../../helpers/jwt.mjs";
+
+const { axiosPublic, axiosSecure, jar } = vi.hoisted(() => ({
+  axiosPublic: Object.assign(vi.fn(), { post: vi.fn() }),
+  axiosSecure: { post: vi.fn() },
+  jar: {} as { store: ReturnType<typeof createCookieStore> },
+}));
+vi.mock("@/lib/axiosInstance", () => ({ axiosPublic, axiosSecure }));
+vi.mock("next/headers", () => ({ cookies: () => jar.store }));
+
+import {
+  changeUserPassword,
+  getCurrentUser,
+  getNewAccessToken,
+  loginUser,
+  logout,
+  signupUser,
+} from "@/services/authService";
+
+const credentials = { email: "owner@example.com", password: "secret" };
+
+beforeEach(() => {
+  jar.store = createCookieStore();
+  axiosPublic.mockReset();
+  axiosPublic.post.mockReset();
+  axiosSecure.post.mockReset();
+});
+
+describe("loginUser", () => {
+  it("stores both tokens on success", async () => {
+    const response = { success: true, token: "access", refreshToken: "refresh" };
+    axiosPublic.post.mockResolvedValue({ data: response });
+
+    await expect(loginUser(credentials)).resolves.toEqual(response);
+
+    expect(axiosPublic.post).toHaveBeenCalledWith("/api/auth/login", credentials);
+    expect(jar.store.get("accessToken")?.value).toBe("access");
+    expect(jar.store.get("refreshToken")?.value).toBe("refresh");
+  });
+
+  it("stores nothing when the API reports failure", async () => {
+    axiosPublic.post.mockResolvedValue({ data: { success: false } });
+
+    await loginUser(credentials);
+
+    expect(jar.store.get("accessToken")).toBeUndefined();
+    expect(jar.store.get("refreshToken")).toBeUndefined();
+  });
+
+  it("rethrows request errors", async () => {
+    axiosPublic.post.mockRejectedValue(new Error("wrong password"));
+    await expect(loginUser(credentials)).rejects.toThrow("wrong password");
+  });
+});
+
+describe("getCurrentUser", () => {
+  it("returns null when logged out", async () => {
+    await expect(getCurrentUser()).resolves.toBeNull();
+  });
+
+  it("decodes a valid token without refreshing it", async () => {
+    jar.store.set("accessToken", fakeJwt({ email: "owner@example.com" }));
+
+    await expect(getCurrentUser()).resolves.toMatchObject({
+      email: "owner@example.com",
+    });
+    expect(axiosPublic).not.toHaveBeenCalled();
+  });
+
+  it("replaces an expired access token", async () => {
+    const renewed = fakeJwt({ email: "renewed@example.com" });
+    jar.store.set("accessToken", fakeJwt({ expiresIn: -60 }));
+    jar.store.set("refreshToken", fakeJwt());
+    axiosPublic.mockResolvedValue({ data: { data: { token: renewed } } });
+
+    await expect(getCurrentUser()).resolves.toMatchObject({
+      email: "renewed@example.com",
+    });
+    expect(jar.store.get("accessToken")?.value).toBe(renewed);
+  });
+
+  // Known bug: it decodes the null token and throws. When fixed, this test
+  // starts to fail; change `it.fails` to `it`.
+  it.fails("returns null when both tokens have expired", async () => {
+    jar.store.set("accessToken", fakeJwt({ expiresIn: -60 }));
+    jar.store.set("refreshToken", fakeJwt({ expiresIn: -60 }));
+
+    await expect(getCurrentUser()).resolves.toBeNull();
+  });
+});
+
+describe("getNewAccessToken", () => {
+  it("sends the refresh token as a cookie", async () => {
+    const refreshToken = fakeJwt();
+    jar.store.set("refreshToken", refreshToken);
+    axiosPublic.mockResolvedValue({ data: { data: { token: "new" } } });
+
+    await expect(getNewAccessToken()).resolves.toBe("new");
+    expect(axiosPublic).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: "/api/auth/refresh-token",
+        method: "POST",
+        headers: { cookie: `refreshToken=${refreshToken}` },
+      }),
+    );
+  });
+
+  it("does not call the API with an expired refresh token", async () => {
+    jar.store.set("refreshToken", fakeJwt({ expiresIn: -60 }));
+
+    await expect(getNewAccessToken()).resolves.toBeNull();
+    expect(axiosPublic).not.toHaveBeenCalled();
+  });
+
+  it("throws when there is no refresh token", async () => {
+    await expect(getNewAccessToken()).rejects.toThrow(
+      "Failed to get new access token",
+    );
+  });
+});
+
+it("signupUser posts without authentication", async () => {
+  axiosPublic.post.mockResolvedValue({ data: { success: true } });
+  await expect(signupUser(credentials)).resolves.toEqual({ success: true });
+  expect(axiosPublic.post).toHaveBeenCalledWith("/api/auth/signup", credentials);
+});
+
+it("changeUserPassword uses the authenticated client", async () => {
+  const payload = { email: "a@example.com", oldPassword: "old1", newPassword: "new1" };
+  axiosSecure.post.mockResolvedValue({ data: { success: true } });
+  await changeUserPassword(payload);
+  expect(axiosSecure.post).toHaveBeenCalledWith("/api/auth/change-password", payload);
+});
+
+it("logout removes both tokens", async () => {
+  jar.store.set("accessToken", "a");
+  jar.store.set("refreshToken", "r");
+  await logout();
+  expect(jar.store.get("accessToken")).toBeUndefined();
+  expect(jar.store.get("refreshToken")).toBeUndefined();
+});

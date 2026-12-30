@@ -23,7 +23,8 @@ Social app where pet owners share tips and stories, follow each other, comment, 
 | Type-check | `npx tsc --noEmit` (needs `next-env.d.ts`, created by `npm run dev` or `npm run build`) |
 | Lint | `npm run lint` (config in `.eslintrc.json`; `npm run build` also fails on lint errors) |
 | Format | not configured |
-| Tests | not configured |
+| Unit tests | `npm test` (Vitest); one file: `npm test -- tests/unit/middleware.test.ts` |
+| E2E tests | `npm run test:e2e` (Playwright; first run `npx playwright install chromium`). Rebuilds `.next/` against a mock API, so stop `npm run dev` first and rebuild before `npm start` |
 
 ## Project structure
 
@@ -68,29 +69,29 @@ To add a feature:
 
 ## Testing
 
-No test framework is installed yet. When one is added, all tests go in a top-level `tests/` folder that mirrors `src/`; never put test files or `__tests__` folders beside source files.
+All tests go in a top-level `tests/` folder that mirrors `src/`; never put test files or `__tests__` folders beside source files.
 
 ```
 src/services/postService/index.ts
 tests/unit/services/postService/index.test.ts   # one unit, dependencies mocked
 tests/e2e/post.e2e.test.ts                      # full user flow in a browser
-tests/helpers/                                  # shared fixtures and setup
+tests/helpers/                                  # shared setup; mockApi.mjs is the fake backend
 ```
 
-- **Unit:** logic and edge cases of one unit; no network.
-- **E2E:** organized by user flow. Run against a test backend and database; stub Stripe, imgbb and email.
+- **Unit:** logic and edge cases of one unit; no network. `it.fails` marks a known bug: when you fix it, change it to `it`.
+- **E2E:** organized by user flow. Runs against `tests/helpers/mockApi.mjs`; add the endpoints a new flow needs there. Import `test` from `tests/helpers/e2e.ts`, which blocks outside requests such as Stripe and imgbb.
 - A new feature needs unit tests for its logic and an e2e test for its main flow. A bug fix needs a test that fails without the fix.
 
-CI (`.github/workflows/ci.yml`) runs lint, type-check and build on every pull request, with a stub in place of the API.
+CI (`.github/workflows/ci.yml`) runs lint, type-check, unit tests, build and e2e tests on every pull request, with the mock API as the backend.
 
 ## Environment variables
 
 | Name | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_VITE_BASEAPI` | Backend base URL for `fetch` calls |
+| `NEXT_PUBLIC_VITE_BASEAPI` | Backend base URL for all API calls; fixed at build time |
 | `NEXT_PUBLIC_VITE_PAYMENT_PK` | Stripe publishable key |
 
-- `src/lib/axiosInstance.ts` ignores `NEXT_PUBLIC_VITE_BASEAPI` and hard-codes the deployed backend. To use a local backend, change both, or some requests will still reach the live one.
+- If `NEXT_PUBLIC_VITE_BASEAPI` is unset, `src/lib/axiosInstance.ts` falls back to the deployed (live) backend. To use a local backend, set it in `.env.local`.
 - `NEXT_PUBLIC_` values are sent to the browser, so never put a secret in one.
 
 ## Guardrails
@@ -105,4 +106,4 @@ CI (`.github/workflows/ci.yml`) runs lint, type-check and build on every pull re
 - Never merge branches or pull requests; leave merging to the user.
 - Keep changes to the task; no unrelated refactors.
 - Validate form input with Zod. Post and comment HTML is rendered unsanitized through `html-react-parser`; do not add new places that render user HTML without sanitizing it.
-- Before calling work done, run `npm run lint`, `npx tsc --noEmit` and `npm run build`, and report failures honestly.
+- Before calling work done, run `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run build` and `npm run test:e2e`, and report failures honestly.
