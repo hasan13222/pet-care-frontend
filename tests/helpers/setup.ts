@@ -8,8 +8,6 @@ beforeEach(() => {
     "fetch",
     vi.fn(() => Promise.reject(new Error("Unexpected network call"))),
   );
-  // getCurrentUser logs the access token; keep it out of test output.
-  vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
 afterEach(() => {

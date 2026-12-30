@@ -70,6 +70,15 @@ describe("getCurrentUser", () => {
     expect(axiosPublic).not.toHaveBeenCalled();
   });
 
+  it("does not log the token", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    jar.store.set("accessToken", fakeJwt());
+
+    await getCurrentUser();
+
+    expect(log).not.toHaveBeenCalled();
+  });
+
   it("replaces an expired access token", async () => {
     const renewed = fakeJwt({ email: "renewed@example.com" });
     jar.store.set("accessToken", fakeJwt({ expiresIn: -60 }));
