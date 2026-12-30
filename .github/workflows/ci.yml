@@ -36,16 +36,27 @@ jobs:
         run: |
           [ -f next-env.d.ts ] || echo '/// <reference types="next/image-types/global" />' > next-env.d.ts
           npx tsc --noEmit
-      # Prerendering "/" fetches the API, so serve an empty response locally
-      # instead of depending on the live backend. All values are dummies.
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        run: npm test
+      # Prerendering "/" fetches the API, so serve the mock API locally instead
+      # of depending on the live backend. All values are dummies, and the e2e
+      # tests reuse this build: keep them in step with playwright.config.ts.
       - name: Build
+        id: build
         if: ${{ !cancelled() }}
         env:
           NEXT_PUBLIC_VITE_BASEAPI: http://127.0.0.1:5055
           NEXT_PUBLIC_VITE_PAYMENT_PK: pk_test_dummy
         run: |
-          node -e 'require("http").createServer((q, r) => { r.setHeader("content-type", "application/json"); r.end("{\"data\":{}}") }).listen(5055, "127.0.0.1")' &
-          STUB_PID=$!
-          trap 'kill $STUB_PID' EXIT
+          node tests/helpers/mockApi.mjs &
+          MOCK_PID=$!
+          trap 'kill $MOCK_PID' EXIT
           sleep 1
           npm run build
+      - name: Install browser
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npx playwright install --with-deps chromium
+      - name: E2E tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run test:e2e
