@@ -1,13 +1,14 @@
 import Image from "next/image";
 import avatar from "@/assets/images/man.png";
 import { axiosSecure } from "@/lib/axiosInstance";
+import { throwOrLogin } from "@/lib/endedSession";
 import { getAllUsers } from "@/services/userService";
 import FollowUser from "@/components/page/explore/FollowUser";
 import VisitUserProfile from "@/components/page/explore/VisitUserProfile";
 import moment from "moment";
 
 export default async function ExploreUsers() {
-    const { data: user } = await axiosSecure.get("/api/users/me");
+    const { data: user } = await axiosSecure.get("/api/users/me").catch(throwOrLogin);
     const userFollowing = user?.data?.following?.map((item: any) => item._id);
     const alluser = await getAllUsers();
     return (

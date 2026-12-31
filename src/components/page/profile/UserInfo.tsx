@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/button";
 import ProfileEditComp from "@/components/page/profile/ProfileEditComp";
 import PostEditor from "@/components/form/PostEditor";
 import { axiosSecure } from "@/lib/axiosInstance";
+import { throwOrLogin } from "@/lib/endedSession";
 import Link from "next/link";
 import { profileText } from "@/lib/text";
 import { getUserFollowers } from "@/services/userService";
 
 const UserInfo = async () => {
-  const { data: user } = await axiosSecure.get("/api/users/me");
+  const { data: user } = await axiosSecure.get("/api/users/me").catch(throwOrLogin);
   const followers = await getUserFollowers(user?.data?._id)
   return (
     <>

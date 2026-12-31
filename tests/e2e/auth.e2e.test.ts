@@ -45,7 +45,10 @@ test("signs up and continues to login", async ({ page }) => {
   const form = page.locator("form");
   await form.getByLabel("Name").fill("New Owner");
   await form.getByLabel("Email").fill("new@example.com");
-  await form.getByLabel("Password").fill("secret");
+  await form.getByLabel("Password").fill("7-chars");
+  await form.getByRole("button", { name: "Signup" }).click();
+  await expect(form.getByText("Must be at least 8 characters")).toBeVisible();
+  await form.getByLabel("Password").fill("long-secret");
   await form.getByRole("button", { name: "Signup" }).click();
   await expect(page).toHaveURL("/login");
 });
@@ -55,7 +58,7 @@ test("explains why a signup is refused", async ({ page }) => {
   const form = page.locator("form");
   await form.getByLabel("Name").fill("Copycat");
   await form.getByLabel("Email").fill("owner@example.com");
-  await form.getByLabel("Password").fill("secret");
+  await form.getByLabel("Password").fill("long-secret");
   await form.getByRole("button", { name: "Signup" }).click();
   await expect(page.getByText("This email is already in use", { exact: true })).toBeVisible();
   await expect(page).toHaveURL("/signup");

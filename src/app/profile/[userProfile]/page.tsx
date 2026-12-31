@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import Userposts from "@/components/page/profile/UserPosts";
 import { getUserFollowers, getUserProfile } from "@/services/userService";
 import Link from "next/link";
-import { profileText } from "@/lib/text";
 
 export default async function page({ params }: { params: Promise<{ userProfile: string }> }) {
   const { userProfile } = await params;
@@ -27,8 +26,6 @@ export default async function page({ params }: { params: Promise<{ userProfile: 
                 <h3 className="text-lg font-medium flex gap-2 items-center">
                   <span>{user?.name}</span>{" "}
                 </h3>
-                <p>{profileText(user?.phone)}</p>
-                <p>{profileText(user?.address)}</p>
                 <div className="following">
                   <h3>
                     Following{" "}

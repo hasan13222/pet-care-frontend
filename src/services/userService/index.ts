@@ -2,6 +2,7 @@
 import { TUserProfile } from "@/hooks/user.hooks";
 import { toFailure } from "@/lib/apiResult";
 import { axiosSecure } from "@/lib/axiosInstance";
+import { throwOrLogin } from "@/lib/endedSession";
 import { revalidatePath } from "next/cache";
 
 export const getCurrentUserProfile = async () => {
@@ -17,8 +18,8 @@ export const getUserProfile = async (userId: string) => {
   try {
     const { data } = await axiosSecure.get(`/api/users/${userId}`);
     return data;
-  } catch (error: any) {
-    throw new Error(error);
+  } catch (error) {
+    return throwOrLogin(error);
   }
 };
 
@@ -63,8 +64,8 @@ export const getUserFollowers = async (userId?: string) => {
   try {
     const { data } = await axiosSecure.get(`/api/users/followers/${userId}`);
     return data;
-  } catch (error: any) {
-    throw new Error(error);
+  } catch (error) {
+    return throwOrLogin(error);
   }
 };
 
@@ -72,7 +73,7 @@ export const getAllUsers = async () => {
   try {
     const { data } = await axiosSecure.get("/api/users");
     return data;
-  } catch (error: any) {
-    throw new Error(error);
+  } catch (error) {
+    return throwOrLogin(error);
   }
 };

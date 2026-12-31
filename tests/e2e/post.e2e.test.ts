@@ -114,3 +114,12 @@ test("edits a post on the profile page", async ({ page }) => {
   await dialog.getByRole("button", { name: "Update" }).click();
   await expect(page.locator(".post_single", { hasText: `Fixed ${text}` })).toBeVisible();
 });
+
+test("shows the posts of a deleted user as anonymous", async ({ page }) => {
+  const post = page.locator(".post_single", { hasText: "Goldfish remember faces" });
+  await expect(post.getByRole("heading", { name: "Anonymous" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "UnFollow" }).first()).toBeVisible();
+  await expect(post.getByRole("button", { name: /follow/i })).toHaveCount(0);
+  await post.getByRole("heading", { name: "Anonymous" }).click();
+  await expect(page).toHaveURL("/");
+});
