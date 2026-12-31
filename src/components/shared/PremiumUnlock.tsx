@@ -15,14 +15,16 @@ import { Button } from "@/components/ui/button";
 import { usePaymentPost } from "@/hooks/post.hooks";
 import { useGetMyProfile } from "@/hooks/user.hooks";
 
+// Stripe draws the field in its own frame, which can not read the theme. These are
+// `paragraph`, `muted` and `danger` from tailwind.config.ts.
 const cardOptions = {
   style: {
     base: {
       fontSize: "16px",
-      color: "#424770",
-      "::placeholder": { color: "#aab7c4" },
+      color: "#0a1016",
+      "::placeholder": { color: "#51606f" },
     },
-    invalid: { color: "#9e2146" },
+    invalid: { color: "#b42318" },
   },
 };
 
@@ -69,7 +71,7 @@ const PremiumUnlock = ({ postId }: { postId: string }) => {
     >
       <AlertDialogTrigger asChild>
         <Button variant="link" disabled={isPending}>
-          {isPending ? "Payment is ongoing..." : "See Full Content"}
+          {isPending ? "Payment is ongoing..." : "See Full Content for $20"}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
