@@ -16,8 +16,9 @@ export const loginUser = async (userData: TLoginData) => {
   try {
     const { data } = await axiosPublic.post("/api/auth/login", userData);
     if (data.success) {
-      cookies().set("accessToken", data?.token, authCookieOptions());
-      cookies().set("refreshToken", data?.refreshToken, authCookieOptions());
+      const cookieStore = await cookies();
+      cookieStore.set("accessToken", data?.token, authCookieOptions());
+      cookieStore.set("refreshToken", data?.refreshToken, authCookieOptions());
     }
 
     return data;
@@ -64,7 +65,8 @@ const savePicture = async (
 };
 
 export const getCurrentUser = async () => {
-  const accessToken = cookies().get("accessToken")?.value;
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("accessToken")?.value;
   let decodedToken = null;
 
   if (accessToken) {
@@ -76,7 +78,7 @@ export const getCurrentUser = async () => {
       if (!token) {
         return null;
       }
-      cookies().set("accessToken", token, authCookieOptions());
+      cookieStore.set("accessToken", token, authCookieOptions());
       decodedToken = await jwtDecode(token);
       return decodedToken;
     }
@@ -88,7 +90,7 @@ export const getCurrentUser = async () => {
 
 export const getNewAccessToken = async () => {
   try {
-    const refreshToken = cookies().get("refreshToken")?.value;
+    const refreshToken = (await cookies()).get("refreshToken")?.value;
     if (!refreshToken) {
       return null;
     }
@@ -163,6 +165,7 @@ export const forgetUserPassword = async (payload: TForgetPassword) => {
 };
 
 export const logout = async () => {
-  cookies().delete("accessToken");
-  cookies().delete("refreshToken");
+  const cookieStore = await cookies();
+  cookieStore.delete("accessToken");
+  cookieStore.delete("refreshToken");
 };

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { formatDateTime, isBlankHtml, profileText } from "@/lib/text";
+import { formatDateTime, isBlankHtml, profileText, toSavedHtml } from "@/lib/text";
 
 it("recognises blank editor content", () => {
   for (const html of ["", "<p><br></p>", "<p> &nbsp;</p><p></p>"]) {
@@ -8,6 +8,12 @@ it("recognises blank editor content", () => {
   for (const html of ["<p>0</p>", '<p><img src="a.png"></p>']) {
     expect(isBlankHtml(html)).toBe(false);
   }
+});
+
+it("keeps normal spaces and blank lines in saved text", () => {
+  expect(toSavedHtml("<p>Cats&nbsp;like&nbsp;boxes</p><p></p><p>Yes</p>")).toBe(
+    "<p>Cats like boxes</p><p><br></p><p>Yes</p>",
+  );
 });
 
 it("shows no date when there is none", () => {

@@ -1,12 +1,22 @@
 import { test as base, expect, type Page } from "@playwright/test";
 
-/** Blocks every outside request from the browser, such as Stripe and imgbb. */
+/**
+ * Blocks every outside request from the browser, such as Stripe and imgbb.
+ * `page.goto` also waits until the page has streamed in: until then React keeps
+ * a second, hidden copy of the content, which locators would match twice.
+ */
 export const test = base.extend({
   page: async ({ page }, provide) => {
     await page.route(
       (url) => url.hostname !== "localhost",
       (route) => route.abort(),
     );
+    const goto = page.goto.bind(page);
+    page.goto = async (...args) => {
+      const response = await goto(...args);
+      await expect(page.locator('[hidden][id^="S:"]')).toHaveCount(0);
+      return response;
+    };
     await provide(page);
   },
 });

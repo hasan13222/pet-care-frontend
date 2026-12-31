@@ -6,7 +6,7 @@ import type { NextRequest } from 'next/server'
 
 const isExpired = (token: string) => jwtDecode(token).exp! * 1000 < Date.now();
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
     const redirectToLogin = () => NextResponse.redirect(new URL('/login', request.url));
 
     const accessToken = request.cookies.get('accessToken')?.value;
@@ -22,7 +22,7 @@ export async function middleware(request: NextRequest) {
         return redirectToLogin();
     }
 
-    // cookies().set() is not allowed in middleware, so pass the renewed token to
+    // cookies().set() is not allowed in a proxy, so pass the renewed token to
     // the page through the request and to the browser through the response.
     request.cookies.set('accessToken', renewedToken);
     const response = NextResponse.next({ request: { headers: request.headers } });

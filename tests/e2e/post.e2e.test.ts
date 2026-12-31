@@ -20,6 +20,25 @@ test("creates a post that appears in the feed", async ({ page }) => {
   await expect(page.locator(".create_post .ql-editor")).toHaveText("");
 });
 
+test("keeps spaces, blank lines and lists from the editor", async ({ page }) => {
+  const text = `Cats like boxes ${Date.now()}`;
+  const editor = page.locator(".create_post .ql-editor");
+  await editor.click();
+  await page.keyboard.type(text);
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.locator('.create_post .ql-list[value="bullet"]').click();
+  await page.keyboard.type("Big ones");
+  // The editor must not add a second toolbar.
+  await expect(page.locator(".create_post .ql-toolbar")).toHaveCount(1);
+  await page.getByRole("button", { name: "Post", exact: true }).click();
+
+  const post = page.locator(".post_single", { hasText: text });
+  await expect(post).toBeVisible();
+  const html = await post.locator(".post_body").innerHTML();
+  expect(html).toContain(`<p>${text}</p><p><br></p><ul><li>Big ones</li></ul>`);
+});
+
 test("likes a post", async ({ page }) => {
   const post = await createPost(page, `Dogs like walks ${Date.now()}`);
   // "UnFollow" shows once the profile has loaded. A like sent before that has

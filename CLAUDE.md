@@ -4,10 +4,10 @@ Social app where pet owners share tips and stories, follow each other, comment, 
 
 ## Tech stack
 
-- Next.js 14.2 (App Router), React 18, TypeScript 5 (strict)
+- Next.js 16 (App Router, Turbopack), React 19, TypeScript 5 (strict)
 - Styling: Tailwind CSS 3 with shadcn/ui (Radix); icons from `lucide-react` and `react-icons`
 - Data: TanStack Query 5, axios, Next.js server actions
-- Forms: react-hook-form with Zod; rich text with `react-quill`
+- Forms: react-hook-form with Zod; rich text with `react-quill-new` (Quill 2)
 - Auth: JWT access and refresh tokens in cookies, read with `jwt-decode`
 - Integrations: Stripe (premium posts); images are uploaded through the backend, which stores them on imgbb
 - Package manager: npm; Node 22 in CI and on Vercel (`engines` in `package.json` overrides the Vercel project setting)
@@ -21,9 +21,9 @@ Social app where pet owners share tips and stories, follow each other, comment, 
 | Build | `npm run build` (needs a reachable API: prerendering `/` fetches it) |
 | Serve the build | `npm start` |
 | Type-check | `npx tsc --noEmit` (needs `next-env.d.ts`, created by `npm run dev` or `npm run build`) |
-| Lint | `npm run lint` (config in `.eslintrc.json`; `npm run build` also fails on lint errors) |
+| Lint | `npm run lint` (config in `eslint.config.mjs`; `npm run build` does not lint) |
 | Format | not configured |
-| Unit tests | `npm test` (Vitest); one file: `npm test -- tests/unit/middleware.test.ts` |
+| Unit tests | `npm test` (Vitest); one file: `npm test -- tests/unit/proxy.test.ts` |
 | E2E tests | `npm run test:e2e` (Playwright; first run `npx playwright install chromium`). Rebuilds `.next/` against a mock API, so stop `npm run dev` first and rebuild before `npm start` |
 
 ## Project structure
@@ -42,7 +42,7 @@ src/
   lib/apiResult.ts        # toFailure (services) and unwrap (hooks) carry error messages
   lib/axiosInstance.ts    # axiosPublic, axiosSecure (adds token, retries on 401)
   provider/AuthProvider.tsx  # AuthContext: user, setUser
-  middleware.ts           # sends logged-out users to /login; covers the routes in its matcher
+  proxy.ts                # (Next.js middleware) sends logged-out users to /login; covers the routes in its matcher
 ```
 
 Interactive data flow: client component → hook in `src/hooks` → server action in `src/services` → backend. Server components call services directly.
@@ -52,7 +52,7 @@ To add a feature:
 1. Add the API call and payload type to `src/services/<domain>Service/index.ts`.
 2. Wrap it in a `useQuery` or `useMutation` hook in `src/hooks/<domain>.hooks.ts`.
 3. Build the UI in `src/components/page/<feature>/` and render it from `src/app/<route>/page.tsx`.
-4. If the route needs login, add it to the `matcher` in `src/middleware.ts`.
+4. If the route needs login, add it to the `matcher` in `src/proxy.ts`.
 
 ## Conventions
 
@@ -61,7 +61,7 @@ To add a feature:
 - Set token cookies only with `authCookieOptions()` from `src/lib/authCookies.ts` (`httpOnly`, and `secure` in production).
 - Use `axiosSecure` for authenticated calls. Use `fetch` in services only when Next caching (`next: { tags }` or `revalidate`) is needed; it does not add the token, so set the `Authorization` header yourself.
 - Two caches need refreshing after a write:
-  - Next cache: `revalidateTag` in the service (tags `my-posts`, `user-posts`).
+  - Next cache: `updateTag` in the service (tags `my-posts`, `user-posts`).
   - TanStack Query: `invalidateQueries` in the hook (keys `get_all_posts`, `get_my_profile`).
 - Next.js hides the message of an error thrown by a server action in production. So services called from hooks return `toFailure(error)`, and hooks call `unwrap(await service())`, which throws the server's message. Services used only by server components, and the payment ones, still throw.
 - Hooks report results with `toast` from `@/hooks/use-toast` in `onSuccess` and `onError`.
@@ -71,7 +71,8 @@ To add a feature:
 - API responses wrap the payload in `data`, so query results are read as `userData?.data`.
 - Forms define a Zod `FormSchema` and use `zodResolver` with the `Form` components from `@/components/ui/form`.
 - Premium posts: the server sends a preview and `isLocked` until the user has paid. `PremiumUnlock` starts the payment, charges the card with Stripe, then asks the server to confirm it.
-- Load `react-quill` with `dynamic(() => import("react-quill"), { ssr: false })`.
+- Load the editor with `dynamic(() => import("react-quill-new"), { ssr: false })`, and pass its HTML through `toSavedHtml` (`src/lib/text.ts`) before saving it. Keep `react-quill-new` at 3.7.0 and `quill` at 2.0.2 (`overrides`): Quill 2.0.3 has an XSS advisory.
+- `cookies()` and page `params` are promises: `await` them.
 - Use the theme colors in `tailwind.config.ts` (`primary`, `secondary`, `accent`, `background`, `paragraph`) and merge classes with `cn()` from `@/lib/utils`.
 - Remote image hosts must be listed in `next.config.mjs`.
 
@@ -107,7 +108,7 @@ CI (`.github/workflows/ci.yml`) runs lint, type-check, unit tests, build and e2e
 - Never read out, log or commit secrets. Keep local values in `.env.local`; it and `.env` are ignored by git. Never force-add either (old commits still contain `.env`).
 - Never log access or refresh tokens.
 - Never edit `.next/`, `next-env.d.ts` or `package-lock.json` by hand.
-- Ask before adding or upgrading dependencies, or changing auth (`src/middleware.ts`, `src/services/authService`, `src/lib/axiosInstance.ts`), payment (`src/components/shared/PremiumUnlock.tsx`, `usePaymentPost`, `src/app/provider.tsx`) or deployment code.
+- Ask before adding or upgrading dependencies, or changing auth (`src/proxy.ts`, `src/services/authService`, `src/lib/axiosInstance.ts`), payment (`src/components/shared/PremiumUnlock.tsx`, `usePaymentPost`, `src/app/provider.tsx`) or deployment code.
 - Ask before destructive actions: deleting data or files, force-pushing, rewriting history.
 - Running the app locally sends writes to the live backend by default. Never run scripts or tests against it.
 - Never commit or push without the user's explicit permission; permission covers only that commit or push, not later ones.

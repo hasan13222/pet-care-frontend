@@ -6,10 +6,10 @@ import { fakeJwt } from "../helpers/jwt.mjs";
 const getNewAccessToken = vi.hoisted(() => vi.fn());
 vi.mock("@/services/authService", () => ({ getNewAccessToken }));
 
-import { config, middleware } from "@/middleware";
+import { config, proxy } from "@/proxy";
 
 const visit = (accessToken?: string) =>
-  middleware(
+  proxy(
     new NextRequest("http://localhost/profile", {
       headers: accessToken ? { cookie: `accessToken=${accessToken}` } : {},
     }),

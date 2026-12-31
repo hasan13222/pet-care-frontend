@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { Fragment } from "react";
 
 const Myposts = async () => {
-  const accessToken = cookies().get("accessToken")?.value;
+  const accessToken = (await cookies()).get("accessToken")?.value;
   const res = await fetch(`${API_URL}/api/posts/my-post`, {
     credentials: "include",
     headers: { Authorization: `Bearer ${accessToken}` },

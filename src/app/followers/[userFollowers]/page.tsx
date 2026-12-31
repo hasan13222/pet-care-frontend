@@ -3,8 +3,9 @@ import avatar from "@/assets/images/man.png";
 import Link from "next/link";
 import { getUserFollowers, getUserProfile } from "@/services/userService";
 import FollowUser from "@/components/page/explore/FollowUser";
-export default async function page({params}:any) {
-    const { data: user } = await getUserProfile(params.userFollowers);
+export default async function page({ params }: { params: Promise<{ userFollowers: string }> }) {
+    const { userFollowers } = await params;
+    const { data: user } = await getUserProfile(userFollowers);
     const followers = await getUserFollowers(user?._id)
     return (
         <div className="flex flex-col gap-8 items-center my-3 px-2">

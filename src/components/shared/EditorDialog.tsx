@@ -1,7 +1,7 @@
 "use client";
 import { ReactNode, useState } from "react";
 import dynamic from "next/dynamic";
-import "react-quill/dist/quill.snow.css";
+import "react-quill-new/dist/quill.snow.css";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -13,9 +13,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
-import { isBlankHtml } from "@/lib/text";
+import { isBlankHtml, toSavedHtml } from "@/lib/text";
 
-const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
+const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 
 type TEditorDialog = {
   /** The button that opens the dialog. */
@@ -53,7 +53,7 @@ const EditorDialog = ({
       toast({ title: "The text can not be empty" });
       return;
     }
-    onSubmit(value, () => setOpen(false));
+    onSubmit(toSavedHtml(value), () => setOpen(false));
   };
 
   return (
