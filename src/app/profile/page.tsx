@@ -2,8 +2,6 @@ import Myposts from "@/components/page/profile/Myposts";
 import UserInfo from "@/components/page/profile/UserInfo";
 
 export default async function page() {
-  // const user = await getCurrentUser();
-  // const posts = await getMyPost();
   return (
     <div className="font-[family-name:var(--font-geist-sans)]">
       <main className="flex flex-col gap-8 items-center my-3">

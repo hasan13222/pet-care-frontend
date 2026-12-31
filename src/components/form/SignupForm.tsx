@@ -5,7 +5,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-// import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -26,8 +25,8 @@ const FormSchema = z.object({
   email: z.string().email({
     message: "Invalid email address",
   }),
-  name: z.string().min(2),
-  password: z.string().min(4),
+  name: z.string().min(2, "Must be at least 2 characters"),
+  password: z.string().min(4, "Must be at least 4 characters"),
   phone: z.string().optional(),
   address: z.string().optional(),
 });
