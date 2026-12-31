@@ -63,6 +63,7 @@ To add a feature:
 - Services catch and rethrow with `throw new Error(error)`; hooks report results with `toast` from `@/hooks/use-toast` in `onSuccess` and `onError`.
 - API responses wrap the payload in `data`, so query results are read as `userData?.data`.
 - Forms define a Zod `FormSchema` and use `zodResolver` with the `Form` components from `@/components/ui/form`.
+- Premium posts: the server sends a preview and `isLocked` until the user has paid. `PremiumUnlock` starts the payment, charges the card with Stripe, then asks the server to confirm it.
 - Load `react-quill` with `dynamic(() => import("react-quill"), { ssr: false })`.
 - Use the theme colors in `tailwind.config.ts` (`primary`, `secondary`, `accent`, `background`, `paragraph`) and merge classes with `cn()` from `@/lib/utils`.
 - Remote image hosts must be listed in `next.config.mjs`.
@@ -99,7 +100,7 @@ CI (`.github/workflows/ci.yml`) runs lint, type-check, unit tests, build and e2e
 - Never read out, log or commit secrets. Keep local values in `.env.local`; it and `.env` are ignored by git. Never force-add either (old commits still contain `.env`).
 - Never log access or refresh tokens.
 - Never edit `.next/`, `next-env.d.ts` or `package-lock.json` by hand.
-- Ask before adding or upgrading dependencies, or changing auth (`src/middleware.ts`, `src/services/authService`, `src/lib/axiosInstance.ts`), payment (`src/components/shared/SinglePost.tsx`, `src/app/provider.tsx`) or deployment code.
+- Ask before adding or upgrading dependencies, or changing auth (`src/middleware.ts`, `src/services/authService`, `src/lib/axiosInstance.ts`), payment (`src/components/shared/PremiumUnlock.tsx`, `usePaymentPost`, `src/app/provider.tsx`) or deployment code.
 - Ask before destructive actions: deleting data or files, force-pushing, rewriting history.
 - Running the app locally sends writes to the live backend by default. Never run scripts or tests against it.
 - Never commit or push without the user's explicit permission; permission covers only that commit or push, not later ones.

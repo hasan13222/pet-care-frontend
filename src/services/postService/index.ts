@@ -1,5 +1,4 @@
 "use server";
-import { TPayment } from "@/hooks/post.hooks";
 import { axiosSecure } from "@/lib/axiosInstance";
 import { revalidateTag } from "next/cache";
 import { cookies } from "next/headers";
@@ -31,10 +30,27 @@ export const updatePost = async (postId: string, payload: Partial<TPost>) => {
   }
 };
 
-export const paymentPost = async (postId: string, payload: TPayment) => {
+const refreshPostLists = () => {
+  revalidateTag("my-posts");
+  revalidateTag("user-posts");
+};
+
+export const paymentPost = async (postId: string) => {
   try {
-    console.log(postId, payload)
-    const { data } = await axiosSecure.patch(`/api/posts/${postId}/payment`, payload);
+    const { data } = await axiosSecure.patch(`/api/posts/${postId}/payment`);
+    if (data.data.hasAccess) {
+      refreshPostLists();
+    }
+    return data;
+  } catch (error: any) {
+    throw new Error(error);
+  }
+};
+
+export const confirmPaymentPost = async (postId: string) => {
+  try {
+    const { data } = await axiosSecure.patch(`/api/posts/${postId}/payment/confirm`);
+    refreshPostLists();
     return data;
   } catch (error: any) {
     throw new Error(error);
