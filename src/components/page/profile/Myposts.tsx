@@ -14,6 +14,11 @@ const Myposts = async () => {
 
   return (
     <>
+      {posts?.data?.length === 0 && (
+        <p className="py-8 text-center text-muted">
+          You have no posts yet. Share your first tip or story above.
+        </p>
+      )}
       {posts?.data?.map((post: any) => (
         <Fragment key={post._id}>
           <SinglePost postInfo={post} editOption={true} />

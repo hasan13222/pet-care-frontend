@@ -15,7 +15,7 @@ export const toSavedHtml = (html: string) =>
 
 /** Empty when there is no date: moment would show the current time instead. */
 export const formatDateTime = (date?: string) =>
-  date ? moment(date).format("MM-DD-YY, h:mm:ss a") : "";
+  date ? moment(date).format("MMM D, YYYY, h:mm a") : "";
 
 /** An older profile form saved missing values as the text "undefined". */
 export const profileText = (value?: string | null) =>

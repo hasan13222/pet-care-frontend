@@ -1,16 +1,31 @@
 "use client";
 import Image from "next/image";
-import React from "react";
+import { cn } from "@/lib/utils";
 
-const PostImage = ({ postImages }: any) => {
+const PostImage = ({ postImages }: { postImages?: string[] }) => {
+  if (!postImages?.length) {
+    return null;
+  }
+  const isSingle = postImages.length === 1;
   return (
-    <>
-      <div className={`images grid ${postImages?.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
-        {postImages.map((item: string, index: number) => (
-          <Image key={index} className="object-cover w-full max-h-[200px]" src={item} width={250} height={200} alt="post attachment" />
-        ))}
-      </div>
-    </>
+    <div className={cn("images mt-3 grid gap-2", !isSingle && "grid-cols-2")}>
+      {postImages.map((item, index) => (
+        <Image
+          key={index}
+          className={cn(
+            "w-full rounded-md bg-primary-soft object-cover",
+            isSingle ? "max-h-[420px]" : "h-44 sm:h-56",
+            // An odd number of pictures would leave a hole in the grid.
+            !isSingle && postImages.length % 2 === 1 && index === 0 && "col-span-2"
+          )}
+          src={item}
+          width={600}
+          height={400}
+          sizes="(min-width: 640px) 600px, 100vw"
+          alt="post attachment"
+        />
+      ))}
+    </div>
   );
 };
 

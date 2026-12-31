@@ -1,14 +1,7 @@
-import Link from "next/link";
+import StatusPage from "@/components/shared/StatusPage";
 
-const page = () => {
-  return (
-    <div className="w-svw h-svh flex justify-center items-center">
-      <h1>Page is Under Developemnt.</h1>
-      <p>
-        Go to <Link className="text-primary" href="/">Home</Link>
-      </p>
-    </div>
-  );
-};
+const page = () => (
+  <StatusPage title="Contact" message="This page is under development." />
+);
 
 export default page;

@@ -1,5 +1,6 @@
 "use client";
-import { FaEdit } from "react-icons/fa";
+import { Pencil } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import EditorDialog from "@/components/shared/EditorDialog";
 import { useUpdatePost } from "@/hooks/post.hooks";
 
@@ -9,9 +10,9 @@ const PostEditComp = ({ postDesc, postId, hasImages }: any) => {
   return (
     <EditorDialog
       trigger={
-        <button aria-label="Edit post">
-          <FaEdit className="font-light text-gray-500" />
-        </button>
+        <Button aria-label="Edit post" variant="ghost" size="icon" className="text-muted">
+          <Pencil aria-hidden className="h-4 w-4" />
+        </Button>
       }
       title="Edit post"
       submitLabel="Update"

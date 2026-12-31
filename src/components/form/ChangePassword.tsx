@@ -38,13 +38,11 @@ export function ChangePasswordForm() {
   });
 
   function onSubmit(data: z.infer<typeof FormSchema>) {
-    handleUserChangePassword(data);
-  }
-  if (isPending) {
     toast({
       title: "Please wait...",
-      description: <p>Your Password is changing.</p>,
+      description: <p>Your password is changing.</p>,
     });
+    handleUserChangePassword(data);
   }
   
   return (
@@ -58,7 +56,7 @@ export function ChangePasswordForm() {
               <FormItem>
                 <FormLabel>Old Password</FormLabel>
                 <FormControl>
-                  <Input type="password" placeholder="Old Password" {...field} />
+                  <Input type="password" autoComplete="current-password" placeholder="Old Password" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -73,7 +71,7 @@ export function ChangePasswordForm() {
               <FormItem>
                 <FormLabel>New Password</FormLabel>
                 <FormControl>
-                  <Input type="password" placeholder="New Password" {...field} />
+                  <Input type="password" autoComplete="new-password" placeholder="New Password" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -81,7 +79,7 @@ export function ChangePasswordForm() {
           )}
         />
         <div className="flex justify-between">
-          <Button size="lg" className="bg-primary font-bold" type="submit">
+          <Button size="lg" type="submit" disabled={isPending}>
             Change Password
           </Button>
         </div>

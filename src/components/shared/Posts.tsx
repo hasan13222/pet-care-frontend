@@ -4,6 +4,20 @@ import SinglePost from "./SinglePost";
 import { Button } from "@/components/ui/button";
 import { useGetAllPosts } from "@/hooks/post.hooks";
 
+const PostSkeleton = () => (
+  <div role="status" className="mb-5 rounded-lg border border-line bg-white p-4">
+    <span className="sr-only">Loading...</span>
+    <div className="space-y-4 motion-safe:animate-pulse">
+      <div className="flex items-center gap-3">
+        <div className="h-10 w-10 rounded-full bg-primary-soft" />
+        <div className="h-4 w-40 rounded bg-primary-soft" />
+      </div>
+      <div className="h-4 w-full rounded bg-primary-soft" />
+      <div className="h-4 w-2/3 rounded bg-primary-soft" />
+    </div>
+  </div>
+);
+
 const Posts = () => {
   const {
     data,
@@ -39,7 +53,7 @@ const Posts = () => {
       ))}
       <div ref={endOfList}>
         {isError && (
-          <p>
+          <p role="alert" className="py-4 text-center text-danger">
             Error: {error.message}{" "}
             <Button
               variant="link"
@@ -49,8 +63,10 @@ const Posts = () => {
             </Button>
           </p>
         )}
-        {!isError && (hasNextPage || !data) && <p>Loading...</p>}
-        {!isError && data && !hasNextPage && <p>No more data to load.</p>}
+        {!isError && (hasNextPage || !data) && <PostSkeleton />}
+        {!isError && data && !hasNextPage && (
+          <p className="py-4 text-center text-sm text-muted">No more data to load.</p>
+        )}
       </div>
     </>
   );

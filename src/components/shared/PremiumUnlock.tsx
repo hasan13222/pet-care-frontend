@@ -68,7 +68,7 @@ const PremiumUnlock = ({ postId }: { postId: string }) => {
       onOpenChange={(value) => !isPending && setOpen(value)}
     >
       <AlertDialogTrigger asChild>
-        <Button className="text-blue-400" variant="link" disabled={isPending}>
+        <Button variant="link" disabled={isPending}>
           {isPending ? "Payment is ongoing..." : "See Full Content"}
         </Button>
       </AlertDialogTrigger>

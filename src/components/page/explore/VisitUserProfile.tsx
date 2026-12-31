@@ -19,6 +19,12 @@ export default function VisitUserProfile({ userId, userName }: { userId: string,
         router.push(`/profile/${userId}`);
     };
     return (
-        <h3 onClick={handleUserContent} className="text-sm font-medium cursor-pointer">{userName}</h3>
+        <button
+            type="button"
+            onClick={handleUserContent}
+            className="min-h-6 rounded text-left text-sm font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+            {userName}
+        </button>
     )
 }

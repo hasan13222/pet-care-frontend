@@ -13,7 +13,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { fileInputStyle, Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
 import { useRef } from "react";
@@ -51,16 +51,14 @@ export function SignupForm() {
   const userImageFileRef = useRef<HTMLInputElement>(null);
 
   function onSubmit(data: z.infer<typeof FormSchema>) {
-    handleUserSignup(
-      { ...data, picture: userImageFileRef.current?.files?.[0] },
-      { onSuccess: () => router.push("/login") }
-    );
-  }
-  if (isPending) {
     toast({
       title: "Please wait...",
       description: <p>Your account registration is ongoing.</p>,
     });
+    handleUserSignup(
+      { ...data, picture: userImageFileRef.current?.files?.[0] },
+      { onSuccess: () => router.push("/login") }
+    );
   }
   return (
     <Form {...form}>
@@ -73,7 +71,7 @@ export function SignupForm() {
               <FormItem>
                 <FormLabel>Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="Name" {...field} />
+                  <Input autoComplete="name" placeholder="Name" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -88,7 +86,7 @@ export function SignupForm() {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input type="email" placeholder="Email" {...field} />
+                  <Input type="email" autoComplete="email" placeholder="Email" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -103,7 +101,7 @@ export function SignupForm() {
               <FormItem>
                 <FormLabel>Password</FormLabel>
                 <FormControl>
-                  <Input type="password" placeholder="password" {...field} />
+                  <Input type="password" autoComplete="new-password" placeholder="Password" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -118,7 +116,7 @@ export function SignupForm() {
               <FormItem>
                 <FormLabel>Phone</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="Phone" {...field} />
+                  <Input type="tel" autoComplete="tel" placeholder="Phone" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -133,7 +131,7 @@ export function SignupForm() {
               <FormItem>
                 <FormLabel>Address</FormLabel>
                 <FormControl>
-                  <Input placeholder="Address" {...field} />
+                  <Input autoComplete="street-address" placeholder="Address" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -147,21 +145,21 @@ export function SignupForm() {
             type="file"
             accept={IMAGE_TYPES}
             aria-label="Profile Picture"
-            placeholder="Profile Picture"
+            className={fileInputStyle}
           />
         </FormItem>
         <div className="flex justify-between">
-          <Button size="lg" className="bg-primary font-bold" type="submit" disabled={isPending}>
+          <Button size="lg" type="submit" disabled={isPending}>
             Signup
           </Button>
         </div>
-        <hr />
+        <hr className="border-line" />
         <div className="flex justify-between items-center">
-          <p className="text-center text-gray-500">Already Signed Up?</p>
+          <p className="text-sm text-muted">Already Signed Up?</p>
           <Button
             onClick={() => router.push("/login")}
             type="button"
-            className="bg-accent"
+            variant="outline"
           >
             Login
           </Button>
