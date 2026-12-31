@@ -1,7 +1,10 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from "vitest";
+import { apiError } from "../../../helpers/apiError";
 
 const axiosSecure = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), patch: vi.fn() }));
+const revalidatePath = vi.hoisted(() => vi.fn());
+vi.mock("next/cache", () => ({ revalidatePath }));
 vi.mock("@/lib/axiosInstance", () => ({ axiosSecure }));
 
 import {
@@ -26,6 +29,7 @@ it("reads and updates the current user's profile", async () => {
   await updateProfile({ name: "Sam" });
   expect(axiosSecure.get).toHaveBeenCalledWith("/api/users/me");
   expect(axiosSecure.put).toHaveBeenCalledWith("/api/users/me", { name: "Sam" });
+  expect(revalidatePath).toHaveBeenCalledWith("/profile");
 });
 
 it.each([
@@ -55,4 +59,18 @@ it("has no followers for a user that does not exist", async () => {
 it("rethrows request errors", async () => {
   axiosSecure.get.mockRejectedValue(new Error("offline"));
   await expect(getCurrentUserProfile()).rejects.toThrow("offline");
+});
+
+it.each([
+  ["updateProfile", () => updateProfile({})],
+  ["followUser", () => followUser("me", { following: "me" })],
+  ["unfollowUser", () => unfollowUser("me", { following: "me" })],
+])("%s returns the server's message", async (_name, call) => {
+  const error = apiError(400, { message: "You can not follow yourself" });
+  axiosSecure.put.mockRejectedValue(error);
+  axiosSecure.patch.mockRejectedValue(error);
+  await expect(call()).resolves.toEqual({
+    success: false,
+    message: "You can not follow yourself",
+  });
 });

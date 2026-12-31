@@ -1,12 +1,10 @@
+import { API_URL } from "@/lib/apiUrl";
 import { authCookieOptions } from "@/lib/authCookies";
 import { getNewAccessToken } from "@/services/authService";
 import axios, { type InternalAxiosRequestConfig } from "axios"
 import { cookies } from "next/headers";
-const baseURL = process.env.NEXT_PUBLIC_VITE_BASEAPI || 'https://pet-care-server-nu.vercel.app';
-export const axiosPublic = axios.create({baseURL});
-export const axiosSecure = axios.create({baseURL, withCredentials: true});
-// export const axiosPublic = axios.create({baseURL: 'http://localhost:5000'});
-// export const axiosSecure = axios.create({baseURL: 'http://localhost:5000', withCredentials: true});
+export const axiosPublic = axios.create({baseURL: API_URL});
+export const axiosSecure = axios.create({baseURL: API_URL, withCredentials: true});
 
 
 axiosSecure.interceptors.request.use(

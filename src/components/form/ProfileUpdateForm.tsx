@@ -16,13 +16,13 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
-import axios from "axios";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { AuthContext } from "@/provider/AuthProvider";
+import avatar from "@/assets/images/man.png";
 import { useUpdateProfile } from "@/hooks/user.hooks";
+import { IMAGE_TYPES } from "@/lib/imageFile";
+import { profileText } from "@/lib/text";
 
 const FormSchema = z.object({
   name: z.string().min(2),
@@ -30,65 +30,37 @@ const FormSchema = z.object({
   address: z.string().optional(),
 });
 
-export function UpdateProfileForm({ userInfo, setAlertOpen }: any) {
-  const { user: userData } = useContext(AuthContext);
+const toFormValues = (userInfo: any) => ({
+  name: profileText(userInfo?.name),
+  phone: profileText(userInfo?.phone),
+  address: profileText(userInfo?.address),
+});
 
-  const { mutate: updateProfile, isPending: isLoading } = useUpdateProfile();
-
+export function UpdateProfileForm({ userInfo, onSaved }: any) {
+  const { mutate: updateProfile, isPending } = useUpdateProfile();
   const userImageFileRef = useRef<HTMLInputElement>(null);
-  const router = useRouter();
-  async function onSubmit(data: z.infer<typeof FormSchema>) {
-    setAlertOpen("close");
-    toast({
-      title: "Please wait...",
-      description: <p>Your profile update is ongoing.</p>,
-    });
-    if (userImageFileRef?.current?.files instanceof FileList) {
-      await axios
-        .post(
-          `https://api.imgbb.com/1/upload?key=787a92272c8fe84458fd69331f72c734`,
-          { image: userImageFileRef?.current?.files[0] },
-          {
-            headers: { "content-Type": "multipart/form-data" },
-          }
-        )
-        .then(async (imgData) => {
-          const newUser = {
-            ...data,
-            profile_picture: imgData.data.data.display_url,
-          };
-          updateProfile(newUser);
-        })
-        .catch(async () => {
-          updateProfile(data);
-        });
-    }
-  }
 
-  if (isLoading) {
+  function onSubmit(data: z.infer<typeof FormSchema>) {
     toast({
       title: "Please wait...",
       description: <p>Your profile update is ongoing.</p>,
     });
+    updateProfile(
+      { ...data, picture: userImageFileRef.current?.files?.[0] },
+      { onSuccess: onSaved }
+    );
   }
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
-    defaultValues: {
-      name: userInfo?.name + "",
-      phone: userInfo?.phone + "",
-      address: userInfo?.address + "",
-    },
+    defaultValues: toFormValues(userInfo),
   });
+  const { reset } = form;
   useEffect(() => {
     if (userInfo) {
-      form.reset({
-        name: userInfo?.name + "",
-        phone: userInfo?.phone + "",
-        address: userInfo?.address + "",
-      });
+      reset(toFormValues(userInfo));
     }
-  }, [userInfo]);
+  }, [userInfo, reset]);
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -140,7 +112,7 @@ export function UpdateProfileForm({ userInfo, setAlertOpen }: any) {
         />
         <div>
           <Image
-            src={userInfo?.profile_picture}
+            src={userInfo?.profile_picture || avatar}
             width={200}
             height={100}
             alt="profile"
@@ -151,11 +123,13 @@ export function UpdateProfileForm({ userInfo, setAlertOpen }: any) {
           <input
             ref={userImageFileRef}
             type="file"
+            accept={IMAGE_TYPES}
+            aria-label="Profile Picture"
             placeholder="Profile Picture"
           />
         </FormItem>
         <div className="flex justify-between">
-          <Button size="lg" className="bg-primary font-bold" type="submit">
+          <Button size="lg" className="bg-primary font-bold" type="submit" disabled={isPending}>
             Update
           </Button>
         </div>

@@ -1,8 +1,10 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { toFailure } from "@/lib/apiResult";
 import { authCookieOptions } from "@/lib/authCookies";
 import { axiosPublic, axiosSecure } from "@/lib/axiosInstance";
+import { sendImage } from "@/lib/sendImage";
 import { jwtDecode } from "jwt-decode";
 
 export type TLoginData = {
@@ -19,18 +21,45 @@ export const loginUser = async (userData: TLoginData) => {
     }
 
     return data;
-  } catch (error: any) {
-    throw new Error(error);
+  } catch (error) {
+    return toFailure(error);
   }
 };
 
-export const signupUser = async (payload: any) => {
+export type TSignupData = TLoginData & {
+  name: string;
+  phone?: string;
+  address?: string;
+};
+
+export const signupUser = async (payload: TSignupData, picture?: FormData) => {
   try {
     const { data } = await axiosPublic.post("/api/auth/signup", payload);
+    return {
+      ...data,
+      pictureFailed: !!picture && !(await savePicture(payload, picture)),
+    };
+  } catch (error) {
+    return toFailure(error);
+  }
+};
 
-    return data;
-  } catch (error: any) {
-    throw new Error(error);
+/** Uploads need a login, so log in to the new account just for this. */
+const savePicture = async (
+  { email, password }: TLoginData,
+  picture: FormData
+) => {
+  try {
+    const { data } = await axiosPublic.post("/api/auth/login", {
+      email,
+      password,
+    });
+    const headers = { Authorization: `Bearer ${data.token}` };
+    const profile_picture = await sendImage(axiosPublic, picture, headers);
+    await axiosPublic.put("/api/users/me", { profile_picture }, { headers });
+    return true;
+  } catch {
+    return false;
   }
 };
 
@@ -95,8 +124,8 @@ export const changeUserPassword = async (payload: TChangePassword) => {
       payload
     );
     return data;
-  } catch (error: any) {
-    throw new Error(error);
+  } catch (error) {
+    return toFailure(error);
   }
 };
 
@@ -112,8 +141,8 @@ export const resetUserPassword = async (payload: TResetPassword) => {
       payload
     );
     return data;
-  } catch (error: any) {
-    throw new Error(error);
+  } catch (error) {
+    return toFailure(error);
   }
 };
 
@@ -128,8 +157,8 @@ export const forgetUserPassword = async (payload: TForgetPassword) => {
       payload
     );
     return data;
-  } catch (error: any) {
-    throw new Error(error);
+  } catch (error) {
+    return toFailure(error);
   }
 };
 

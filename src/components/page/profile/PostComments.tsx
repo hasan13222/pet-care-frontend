@@ -1,53 +1,18 @@
 "use client";
 import Image from "next/image";
 import ReactHTMLParser from "html-react-parser";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import avatar from "@/assets/images/man.png";
-import "react-quill/dist/quill.snow.css";
-import dynamic from "next/dynamic";
-import { useContext, useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import moment from "moment";
+import EditorDialog from "@/components/shared/EditorDialog";
+import { formatDateTime } from "@/lib/text";
 import { useInteractPost } from "@/hooks/post.hooks";
 import { useGetMyProfile } from "@/hooks/user.hooks";
 import CommentReply from "./CommentReply";
-import { toast } from "@/hooks/use-toast";
 
-const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
 const PostComments = ({ postInfo }: any) => {
 
   const { data: userData } = useGetMyProfile();
-  const [alertOpen, setAlertOpen] = useState("");
-  const [value, setValue] = useState("");
-  const [replyAlertOpen, setReplyAlertOpen] = useState("");
-  const [replyValue, setReplyValue] = useState("");
 
-  const { mutate: interactPost } = useInteractPost(postInfo._id);
-
-  const handleChange = (val: string) => {
-    setValue(val);
-  };
-  const handleReplyChange = (val: string) => {
-    setReplyValue(val)
-  }
-
-  const handleEditComment = (newInteraction: any) => {
-    setAlertOpen("close");
-    interactPost({
-      postBody: newInteraction,
-      query: { updateComment: "edit" },
-    });
-  };
+  const { mutate: interactPost, isPending } = useInteractPost(postInfo._id);
 
   const handleDeleteComment = (newInteraction: any) => {
     interactPost({
@@ -56,14 +21,6 @@ const PostComments = ({ postInfo }: any) => {
     });
   };
 
-  const handleReply = (newInteraction: any) => {
-    setReplyAlertOpen("close");
-    interactPost({
-      postBody: newInteraction,
-      query: {},
-    });
-
-  };
   return (
     <>
       <div className="comments my-2">
@@ -82,9 +39,7 @@ const PostComments = ({ postInfo }: any) => {
                 <div className="flex-1">
                   <div className="user_details bg-gray-400/10 rounded-md mb-2 py-2 px-3">
                     <h3 className="text-sm font-medium">
-                      {comment.userId?.name || "Anonymous"} <span className="font-normal text-[10px]">{moment(comment.userId?.createdAt).format(
-                        "MM-DD-YY, h:mm:ss a"
-                      )}</span>
+                      {comment.userId?.name || "Anonymous"} <span className="font-normal text-[10px]">{formatDateTime(comment.createdAt)}</span>
                     </h3>
 
                     <div className="comment_body text-sm">
@@ -92,89 +47,47 @@ const PostComments = ({ postInfo }: any) => {
                     </div>
 
                     <div className="comment_footer flex gap-2">
-                      <AlertDialog
-                        onOpenChange={() => setReplyAlertOpen("open")}
-                        open={replyAlertOpen === "close" ? false : undefined}
-                      >
-                        <AlertDialogTrigger asChild>
+                      <EditorDialog
+                        trigger={
                           <button className="text-sm text-orange-300 hover:text-gray-800">
                             Reply
                           </button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogDescription className="overflow-auto">
-                              <ReactQuill
-                                onChange={handleReplyChange}
-                              />
-                              <div className="flex justify-between mt-5">
-                                <Button
-                                  onClick={() =>
-                                    handleReply({
-                                      replies: {
-                                        userId: userData?.data?._id,
-                                        reply: replyValue,
-                                        commentId: comment?._id
-                                      },
-                                    })
-                                  }
-                                  size="lg"
-                                  className="bg-primary font-bold"
-                                  type="submit"
-                                >
-                                  Reply
-                                </Button>
-                              </div>
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
+                        }
+                        title="Write a reply"
+                        submitLabel="Reply"
+                        isPending={isPending}
+                        onSubmit={(reply, close) =>
+                          interactPost(
+                            {
+                              postBody: { replies: { reply, commentId: comment._id } } as any,
+                              query: {},
+                            },
+                            { onSuccess: close }
+                          )
+                        }
+                      />
                       {comment.userId?._id === userData?.data._id && (
                         <>
-                          <AlertDialog
-                            onOpenChange={() => setAlertOpen("open")}
-                            open={alertOpen === "close" ? false : undefined}
-                          >
-                            <AlertDialogTrigger asChild>
+                          <EditorDialog
+                            trigger={
                               <button className="text-sm border-l pl-2 text-orange-300 hover:text-gray-800">
                                 Edit
                               </button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogDescription className="overflow-auto">
-                                  <ReactQuill
-                                    defaultValue={comment.comment}
-                                    onChange={handleChange}
-                                  />
-                                  <div className="flex justify-between mt-5">
-                                    <Button
-                                      onClick={() =>
-                                        handleEditComment({
-                                          comments: {
-                                            comment: value,
-                                            userId: userData.data?._id,
-                                            _id: comment?._id
-                                          },
-                                        })
-                                      }
-                                      size="lg"
-                                      className="bg-primary font-bold"
-                                      type="submit"
-                                    >
-                                      Update
-                                    </Button>
-                                  </div>
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
+                            }
+                            title="Edit comment"
+                            submitLabel="Update"
+                            initialValue={comment.comment}
+                            isPending={isPending}
+                            onSubmit={(text, close) =>
+                              interactPost(
+                                {
+                                  postBody: { comments: { comment: text, _id: comment._id } } as any,
+                                  query: { updateComment: "edit" },
+                                },
+                                { onSuccess: close }
+                              )
+                            }
+                          />
                           <button
                             onClick={() =>
                               handleDeleteComment({

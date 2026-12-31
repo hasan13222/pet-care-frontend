@@ -1,48 +1,57 @@
 "use client";
-import { useContext, useEffect, useState } from "react";
-import InfiniteScroll from "react-infinite-scroll-component";
+import { useEffect, useRef } from "react";
 import SinglePost from "./SinglePost";
-import { AuthContext } from "@/provider/AuthProvider";
+import { Button } from "@/components/ui/button";
 import { useGetAllPosts } from "@/hooks/post.hooks";
 
 const Posts = () => {
-  const [hasMore, setHasMore] = useState(true);
-  const [limit, setLimit] = useState(2);
-
-  const { userData } = useContext(AuthContext);
-
   const {
-    data: items,
-    isFetching,
-    isError,
+    data,
     error,
-  } = useGetAllPosts({ limit: limit });
-  
-  async function loadData() {
-    if (items?.data?.length < limit) {
-      setHasMore(false);
-    } else {
-      setLimit((prev) => prev + 2);
-    }
-  }
+    isError,
+    isFetching,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+  } = useGetAllPosts();
+  const endOfList = useRef<HTMLDivElement>(null);
 
+  // Load the next page when the end of the list comes into view. After an error
+  // wait for the button, so a failing server is not asked again and again.
+  const canLoadMore = hasNextPage && !isFetching && !isError;
   useEffect(() => {
-    loadData();
-  }, [userData]);
+    if (!canLoadMore || !endOfList.current) {
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        fetchNextPage();
+      }
+    });
+    observer.observe(endOfList.current);
+    return () => observer.disconnect();
+  }, [canLoadMore, fetchNextPage]);
+
   return (
     <>
-      <InfiniteScroll
-        dataLength={limit}
-        next={loadData}
-        hasMore={hasMore}
-        loader={<p>Loading...</p>}
-        endMessage={<p>No more data to load.</p>}
-      >
-        {items?.data.map((item: any) => (
-          <SinglePost key={item._id} postInfo={item} />
-        ))}
-      </InfiniteScroll>
-      {isError && <p>Error: {error?.message}</p>}
+      {data?.pages.flat().map((item: any) => (
+        <SinglePost key={item._id} postInfo={item} />
+      ))}
+      <div ref={endOfList}>
+        {isError && (
+          <p>
+            Error: {error.message}{" "}
+            <Button
+              variant="link"
+              onClick={() => (data ? fetchNextPage() : refetch())}
+            >
+              Try again
+            </Button>
+          </p>
+        )}
+        {!isError && (hasNextPage || !data) && <p>Loading...</p>}
+        {!isError && data && !hasNextPage && <p>No more data to load.</p>}
+      </div>
     </>
   );
 };

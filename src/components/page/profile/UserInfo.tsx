@@ -5,6 +5,7 @@ import ProfileEditComp from "@/components/page/profile/ProfileEditComp";
 import PostEditor from "@/components/form/PostEditor";
 import { axiosSecure } from "@/lib/axiosInstance";
 import Link from "next/link";
+import { profileText } from "@/lib/text";
 import { getUserFollowers } from "@/services/userService";
 
 const UserInfo = async () => {
@@ -26,8 +27,8 @@ const UserInfo = async () => {
               <span>{user?.data?.name}</span>{" "}
               <ProfileEditComp userInfo={user?.data} />
             </h3>
-            <p>{user?.data?.phone}</p>
-            <p>{user?.data?.address}</p>
+            <p>{profileText(user?.data?.phone)}</p>
+            <p>{profileText(user?.data?.address)}</p>
             <div className="following">
               <h3>
                 Following{" "}

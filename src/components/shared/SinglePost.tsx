@@ -8,7 +8,7 @@ import PostDelete from "../page/profile/PostDelete";
 import PostImage from "../page/profile/PostImage";
 import PostInteract from "../page/profile/PostInteract";
 import PostComments from "../page/profile/PostComments";
-import moment from "moment";
+import { formatDateTime } from "@/lib/text";
 import { Button } from "../ui/button";
 import { toast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
@@ -91,7 +91,7 @@ const SinglePost = ({ postInfo, editOption = false }: any) => {
                   )}
               </div>
               <p className="text-xs text-gray-600">
-                {moment(postInfo.createdAt).format("MM-DD-YY, h:mm:ss a")}
+                {formatDateTime(postInfo.createdAt)}
               </p>
             </div>
           </div>
@@ -110,6 +110,7 @@ const SinglePost = ({ postInfo, editOption = false }: any) => {
               <PostEditComp
                 postDesc={postInfo?.description}
                 postId={postInfo?._id}
+                hasImages={postInfo?.image_attachments?.length > 0}
               />
             )}
             {editOption && <PostDelete postId={postInfo?._id} />}

@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { apiError } from "../../../helpers/apiError";
 
 const { axiosSecure, revalidateTag } = vi.hoisted(() => ({
-  axiosSecure: { post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
+  axiosSecure: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
   revalidateTag: vi.fn(),
 }));
 vi.mock("@/lib/axiosInstance", () => ({ axiosSecure }));
@@ -80,22 +81,35 @@ describe("writes", () => {
     expect(revalidateTag.mock.calls.flat()).toEqual(["my-posts", "user-posts"]);
   });
 
-  it("rethrows errors and leaves the cache alone", async () => {
-    axiosSecure.post.mockRejectedValue(new Error("offline"));
-    await expect(createPost(post)).rejects.toThrow("offline");
+  it.each([
+    ["createPost", () => createPost(post)],
+    ["updatePost", () => updatePost("p1", post)],
+    ["deletePost", () => deletePost("p1")],
+    ["interactPost", () => interactPost("p1", post, {})],
+  ])("%s returns the server's message and leaves the cache alone", async (_name, call) => {
+    const error = apiError(404, { message: "Post not found" });
+    axiosSecure.post.mockRejectedValue(error);
+    axiosSecure.patch.mockRejectedValue(error);
+    axiosSecure.delete.mockRejectedValue(error);
+    await expect(call()).resolves.toEqual({ success: false, message: "Post not found" });
     expect(revalidateTag).not.toHaveBeenCalled();
   });
 });
 
 describe("reads", () => {
-  it.each([
-    ["getAllPosts", () => getAllPosts({ limit: 2 }), "http://api.test/api/posts"],
-    ["getUserPosts", () => getUserPosts("u1"), "http://api.test/api/posts/u1"],
-  ])("%s sends the access token", async (_name, call, url) => {
+  it("asks for one page of the feed", async () => {
+    axiosSecure.get.mockResolvedValue(ok);
+    await expect(getAllPosts({ limit: 2, before: "p9" })).resolves.toEqual(ok.data);
+    expect(axiosSecure.get).toHaveBeenCalledWith("/api/posts", {
+      params: { limit: 2, before: "p9" },
+    });
+  });
+
+  it("getUserPosts sends the access token", async () => {
     vi.mocked(fetch).mockResolvedValue(Response.json({ data: [] }));
-    await expect(call()).resolves.toEqual({ data: [] });
+    await expect(getUserPosts("u1")).resolves.toEqual({ data: [] });
     expect(fetch).toHaveBeenCalledWith(
-      url,
+      "http://api.test/api/posts/u1",
       expect.objectContaining({ headers: { Authorization: "Bearer token" } }),
     );
   });

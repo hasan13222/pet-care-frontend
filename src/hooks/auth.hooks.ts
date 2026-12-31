@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
-import { changeUserPassword, forgetUserPassword, loginUser, logout, resetUserPassword, signupUser, TChangePassword, TForgetPassword, TLoginData, TResetPassword } from "@/services/authService";
+import { changeUserPassword, forgetUserPassword, loginUser, logout, resetUserPassword, signupUser, TChangePassword, TForgetPassword, TLoginData, TResetPassword, TSignupData } from "@/services/authService";
+import { unwrap } from "@/lib/apiResult";
+import { toImageForm } from "@/lib/imageFile";
 import { useRouter } from "next/navigation";
 import { useContext } from "react";
 import { AuthContext } from "@/provider/AuthProvider";
@@ -11,7 +13,7 @@ export const useUserLogin = () => {
   const router = useRouter();
   return useMutation<any, Error, TLoginData>({
     mutationKey: ["USER_LOGIN"],
-    mutationFn: async (userData) => await loginUser(userData),
+    mutationFn: async (userData) => unwrap(await loginUser(userData)),
     onSuccess: (data) => {
       toast({ title: "Login success" });
       setUser({...data.data});
@@ -43,11 +45,17 @@ export const useUserLogout = () => {
 };
 
 export const useUserSignup = () => {
-  return useMutation<any, Error, TLoginData>({
+  return useMutation<any, Error, TSignupData & { picture?: File }>({
     mutationKey: ["USER_SIGNUP"],
-    mutationFn: async (userData) => await signupUser(userData),
-    onSuccess: () => {
-      toast({ title: "signup success" });
+    mutationFn: async ({ picture, ...userData }) =>
+      unwrap(await signupUser(userData, picture && toImageForm(picture))),
+    onSuccess: (data) => {
+      toast({
+        title: "signup success",
+        description: data.pictureFailed
+          ? "Your picture could not be uploaded. You can add it on your profile."
+          : undefined,
+      });
     },
     onError: (error) => {
       toast({ title: "signup error", description: error.message });
@@ -60,7 +68,7 @@ export const useUserChangePassword = () => {
   const router = useRouter();
   return useMutation<any, Error, TChangePassword>({
     mutationKey: ["USER_CHANGE_PASSWORD"],
-    mutationFn: async (payload) => await changeUserPassword(payload),
+    mutationFn: async (payload) => unwrap(await changeUserPassword(payload)),
     onSuccess: () => {
       router.push('/');
       toast({ title: "change password success" });
@@ -75,7 +83,7 @@ export const useUserResetPassword = () => {
   const router = useRouter();
   return useMutation<any, Error, TResetPassword>({
     mutationKey: ["USER_RESET_PASSWORD"],
-    mutationFn: async (payload) => await resetUserPassword(payload),
+    mutationFn: async (payload) => unwrap(await resetUserPassword(payload)),
     onSuccess: () => {
       router.push('/login');
       toast({ title: "reset password success" });
@@ -89,7 +97,7 @@ export const useUserResetPassword = () => {
 export const useUserForgetPassword = () => {
   return useMutation<any, Error, TForgetPassword>({
     mutationKey: ["USER_FORGET_PASSWORD"],
-    mutationFn: async (payload) => await forgetUserPassword(payload),
+    mutationFn: async (payload) => unwrap(await forgetUserPassword(payload)),
     onSuccess: () => {
       toast({ title: "Link sent to your email. Please check your email." });
     },

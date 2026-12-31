@@ -1,6 +1,8 @@
 "use server";
 import { TUserProfile } from "@/hooks/user.hooks";
+import { toFailure } from "@/lib/apiResult";
 import { axiosSecure } from "@/lib/axiosInstance";
+import { revalidatePath } from "next/cache";
 
 export const getCurrentUserProfile = async () => {
   try {
@@ -25,9 +27,10 @@ export const updateProfile = async (
 ) => {
   try {
     const { data } = await axiosSecure.put(`/api/users/me`, payload);
+    revalidatePath("/profile");
     return data;
-  } catch (error: any) {
-    throw new Error(error);
+  } catch (error) {
+    return toFailure(error);
   }
 };
 
@@ -36,8 +39,8 @@ export const followUser = async (userId: string, payload: {following: string}) =
   try {
     const { data } = await axiosSecure.patch(`/api/users/${userId}/follow`, payload);
     return data;
-  } catch (error: any) {
-    throw new Error(error);
+  } catch (error) {
+    return toFailure(error);
   }
 };
 
@@ -47,8 +50,8 @@ export const unfollowUser = async (userId: string, payload: TFollow) => {
   try {
     const { data } = await axiosSecure.patch(`/api/users/${userId}/unfollow`, payload);
     return data;
-  } catch (error: any) {
-    throw new Error(error);
+  } catch (error) {
+    return toFailure(error);
   }
 };
 
