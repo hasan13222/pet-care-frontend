@@ -15,7 +15,7 @@ import avatar from "@/assets/images/man.png";
 import { useRouter } from "next/navigation";
 import { Button } from "../ui/button";
 import { AuthContext } from "@/provider/AuthProvider";
-import { logout } from "@/services/authService";
+import { useUserLogout } from "@/hooks/auth.hooks";
 import { useGetMyProfile } from "@/hooks/user.hooks";
 import Link from "next/link";
 
@@ -25,10 +25,7 @@ const NavigationBar = () => {
   const {user} = useContext(AuthContext);
 
   const { data: userData } = useGetMyProfile();
-  const handleLogout = async () => {
-    await logout();
-    router.push('/');
-  };
+  const { mutate: handleLogout } = useUserLogout();
 
   return (
     <>
@@ -66,7 +63,7 @@ const NavigationBar = () => {
                 >
                   Change Password
                 </DropdownMenuItem>
-                <DropdownMenuItem className="cursor-pointer" onClick={handleLogout}>
+                <DropdownMenuItem className="cursor-pointer" onClick={() => handleLogout()}>
                   Logout
                 </DropdownMenuItem>
               </DropdownMenuContent>

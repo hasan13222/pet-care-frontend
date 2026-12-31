@@ -67,8 +67,15 @@ const routes = [
       : { status: 401 }],
   ["POST", /^\/api\/auth\/refresh-token$/, () => ({ data: { token: fakeJwt({ email: me.email }) } })],
   ["POST", /^\/api\/auth\/signup$/, ({ body }) => ({ data: body })],
-  ["GET", /^\/api\/users$/, () => ({ data: [me, friend] })],
-  ["GET", /^\/api\/users\/followers\/\w+$/, () => ({ data: [] })],
+  ["POST", /^\/api\/auth\/change-password$/, ({ body }) =>
+    body.oldPassword === "secret" && body.newPassword ? { data: {} } : { status: 400 }, "auth"],
+  ["POST", /^\/api\/auth\/forget-password$/, ({ body }) =>
+    body.email === me.email ? { data: {} } : { status: 404 }],
+  ["POST", /^\/api\/auth\/reset-password$/, ({ body }) =>
+    body.token === "valid-reset-token" && body.newPassword ? { data: {} } : { status: 400 }],
+  // The real server will require a login here once this frontend is live.
+  ["GET", /^\/api\/users$/, () => ({ data: [me, friend, stranger] }), "auth"],
+  ["GET", /^\/api\/users\/followers\/\w+$/, () => ({ data: [] }), "auth"],
   ["GET", /^\/api\/users\/me$/, () => ({ data: me }), "auth"],
   ["GET", /^\/api\/posts\/summary\/total$/, () => ({ data: { posts: 2, premiumPosts: 1, tips: 2 } })],
   ["GET", /^\/api\/posts\/my-post$/, () => ({ data: posts.filter((p) => p.user === me).map(view) }), "auth"],

@@ -52,28 +52,24 @@ export const unfollowUser = async (userId: string, payload: TFollow) => {
   }
 };
 
-export const getUserFollowers = async (userId: string) => {
+export const getUserFollowers = async (userId?: string) => {
+  // Pages also ask for the followers of a user that does not exist.
+  if (!userId) {
+    return { data: [] };
+  }
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_VITE_BASEAPI}/api/users/followers/${userId}`, {
-      cache: "no-cache"
-    });
-    const followers = await res.json();
-    return followers;
-  } catch (error:any) {
+    const { data } = await axiosSecure.get(`/api/users/followers/${userId}`);
+    return data;
+  } catch (error: any) {
     throw new Error(error);
   }
-}
+};
 
 export const getAllUsers = async () => {
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_VITE_BASEAPI}/api/users`, {
-      next: {
-          revalidate: 60
-      }
-    });
-    const users = await res.json();
-    return users;
-  } catch (error:any) {
+    const { data } = await axiosSecure.get("/api/users");
+    return data;
+  } catch (error: any) {
     throw new Error(error);
   }
-}
+};

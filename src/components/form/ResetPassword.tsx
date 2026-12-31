@@ -16,7 +16,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
 import { useUserResetPassword } from "@/hooks/auth.hooks";
 
@@ -24,12 +23,11 @@ const FormSchema = z.object({
   newPassword: z.string().min(4),
 });
 
-export function ResetPasswordForm({token}: any) {
+export function ResetPasswordForm({ token }: { token: string | null }) {
   const {
     mutate: handleUserResetPassword,
     isPending,
   } = useUserResetPassword();
-  const router = useRouter();
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
@@ -39,8 +37,7 @@ export function ResetPasswordForm({token}: any) {
   });
 
   function onSubmit(data: z.infer<typeof FormSchema>) {
-    const resetPassUser = handleUserResetPassword(data);
-    
+    handleUserResetPassword({ token: token!, ...data });
   }
   if (isPending) {
     toast({
@@ -49,6 +46,10 @@ export function ResetPasswordForm({token}: any) {
     });
   }
   
+  if (!token) {
+    return <p>This reset link is incomplete. Open the full link from the email, or ask for a new one on the login page.</p>;
+  }
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -61,7 +62,7 @@ export function ResetPasswordForm({token}: any) {
               <FormItem>
                 <FormLabel>New Password</FormLabel>
                 <FormControl>
-                  <Input placeholder="New Password" {...field} />
+                  <Input type="password" placeholder="New Password" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

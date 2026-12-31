@@ -6,12 +6,16 @@ import {
   updateProfile,
 } from "@/services/userService";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useContext } from "react";
+import { AuthContext } from "@/provider/AuthProvider";
 import { toast } from "./use-toast";
 
 export const useGetMyProfile = () => {
+  const { user } = useContext(AuthContext);
   return useQuery({
     queryKey: ["get_my_profile"],
     queryFn: async () => await getCurrentUserProfile(),
+    enabled: !!user,
   });
 };
 
