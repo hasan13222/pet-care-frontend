@@ -9,7 +9,7 @@ Social app where pet owners share tips and stories, follow each other, comment, 
 - Data: TanStack Query 5, axios, Next.js server actions
 - Forms: react-hook-form with Zod; rich text with `react-quill`
 - Auth: JWT access and refresh tokens in cookies, read with `jwt-decode`
-- Integrations: Stripe (premium posts), imgbb (image hosting)
+- Integrations: Stripe (premium posts); images are uploaded through the backend, which stores them on imgbb
 - Package manager: npm; Node 22 in CI and on Vercel (`engines` in `package.json` overrides the Vercel project setting)
 
 ## Commands
@@ -38,6 +38,8 @@ src/
     ui/                   # shadcn/ui primitives
   hooks/<domain>.hooks.ts # TanStack Query hooks: auth, post, user
   services/<domain>Service/index.ts  # "use server" actions that call the API
+  lib/apiUrl.ts           # API_URL, the only place that reads the backend address
+  lib/apiResult.ts        # toFailure (services) and unwrap (hooks) carry error messages
   lib/axiosInstance.ts    # axiosPublic, axiosSecure (adds token, retries on 401)
   provider/AuthProvider.tsx  # AuthContext: user, setUser
   middleware.ts           # sends logged-out users to /login; covers the routes in its matcher
@@ -61,7 +63,11 @@ To add a feature:
 - Two caches need refreshing after a write:
   - Next cache: `revalidateTag` in the service (tags `my-posts`, `user-posts`).
   - TanStack Query: `invalidateQueries` in the hook (keys `get_all_posts`, `get_my_profile`).
-- Services catch and rethrow with `throw new Error(error)`; hooks report results with `toast` from `@/hooks/use-toast` in `onSuccess` and `onError`.
+- Next.js hides the message of an error thrown by a server action in production. So services called from hooks return `toFailure(error)`, and hooks call `unwrap(await service())`, which throws the server's message. Services used only by server components, and the payment ones, still throw.
+- Hooks report results with `toast` from `@/hooks/use-toast` in `onSuccess` and `onError`.
+- The feed is an infinite query (`useGetAllPosts`): pages of 10, each starting after the last post of the page before.
+- Images: pass `File`s to the hook, which uploads them with `uploadImages` (JPEG, PNG, GIF or WebP, at most 4 MB each because of Vercel's request limit). Signup sends the picture to `signupUser`, because uploads need a login.
+- Use `EditorDialog` for every dialog with a text editor; it refuses blank text and stays open until the text is saved.
 - API responses wrap the payload in `data`, so query results are read as `userData?.data`.
 - Forms define a Zod `FormSchema` and use `zodResolver` with the `Form` components from `@/components/ui/form`.
 - Premium posts: the server sends a preview and `isLocked` until the user has paid. `PremiumUnlock` starts the payment, charges the card with Stripe, then asks the server to confirm it.
@@ -81,7 +87,7 @@ tests/helpers/                                  # shared setup; mockApi.mjs is t
 ```
 
 - **Unit:** logic and edge cases of one unit; no network.
-- **E2E:** organized by user flow. Runs against `tests/helpers/mockApi.mjs`; add the endpoints a new flow needs there. Import `test` from `tests/helpers/e2e.ts`, which blocks outside requests such as Stripe and imgbb.
+- **E2E:** organized by user flow. Runs against `tests/helpers/mockApi.mjs`; add the endpoints a new flow needs there. Import `test` from `tests/helpers/e2e.ts`, which blocks outside requests such as Stripe.
 - A new feature needs unit tests for its logic and an e2e test for its main flow. A bug fix needs a test that fails without the fix.
 
 CI (`.github/workflows/ci.yml`) runs lint, type-check, unit tests, build and e2e tests on every pull request, with the mock API as the backend.
@@ -93,7 +99,7 @@ CI (`.github/workflows/ci.yml`) runs lint, type-check, unit tests, build and e2e
 | `NEXT_PUBLIC_VITE_BASEAPI` | Backend base URL for all API calls; fixed at build time |
 | `NEXT_PUBLIC_VITE_PAYMENT_PK` | Stripe publishable key |
 
-- If `NEXT_PUBLIC_VITE_BASEAPI` is unset, `src/lib/axiosInstance.ts` falls back to the deployed (live) backend. To use a local backend, set it in `.env.local`.
+- If `NEXT_PUBLIC_VITE_BASEAPI` is unset, `src/lib/apiUrl.ts` falls back to the deployed (live) backend. To use a local backend, set it in `.env.local`.
 - `NEXT_PUBLIC_` values are sent to the browser, so never put a secret in one.
 
 ## Guardrails

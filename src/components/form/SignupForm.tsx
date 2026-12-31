@@ -18,9 +18,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
-import axios from "axios";
 import { useRef } from "react";
 import { useUserSignup } from "@/hooks/auth.hooks";
+import { IMAGE_TYPES } from "@/lib/imageFile";
 
 const FormSchema = z.object({
   email: z.string().email({
@@ -30,20 +30,13 @@ const FormSchema = z.object({
   password: z.string().min(4),
   phone: z.string().optional(),
   address: z.string().optional(),
-  profile_picture: z.string().optional(),
 });
 
 
 export function SignupForm() {
   const router = useRouter();
 
-  const {
-    mutate: handleUserSignup,
-    isError,
-    isPending,
-    isSuccess,
-    error,
-  } = useUserSignup();
+  const { mutate: handleUserSignup, isPending } = useUserSignup();
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
@@ -53,47 +46,21 @@ export function SignupForm() {
       password: "",
       phone: "",
       address: "",
-      profile_picture: "",
     },
   });
 
   const userImageFileRef = useRef<HTMLInputElement>(null);
 
-  async function onSubmit(data: z.infer<typeof FormSchema>) {
-    if (userImageFileRef?.current?.files instanceof FileList) {
-      await axios
-        .post(
-          `https://api.imgbb.com/1/upload?key=787a92272c8fe84458fd69331f72c734`,
-          { image: userImageFileRef?.current?.files[0] },
-          {
-            headers: { "content-Type": "multipart/form-data" },
-          }
-        )
-        .then(async (imgData) => {
-          const newUser = {
-            ...data,
-            profile_picture: imgData.data.data.display_url,
-          };
-          handleUserSignup(newUser);
-        })
-        .catch(async () => {
-          handleUserSignup(data);
-        });
-    }
+  function onSubmit(data: z.infer<typeof FormSchema>) {
+    handleUserSignup(
+      { ...data, picture: userImageFileRef.current?.files?.[0] },
+      { onSuccess: () => router.push("/login") }
+    );
   }
   if (isPending) {
     toast({
       title: "Please wait...",
       description: <p>Your account registration is ongoing.</p>,
-    });
-  }
-  if (isSuccess) {
-    router.push("/login");
-  }
-  if (isError) {
-    toast({
-      title: "Something went wrong",
-      description: <p>{error?.message}</p>,
     });
   }
   return (
@@ -179,11 +146,13 @@ export function SignupForm() {
           <input
             ref={userImageFileRef}
             type="file"
+            accept={IMAGE_TYPES}
+            aria-label="Profile Picture"
             placeholder="Profile Picture"
           />
         </FormItem>
         <div className="flex justify-between">
-          <Button size="lg" className="bg-primary font-bold" type="submit">
+          <Button size="lg" className="bg-primary font-bold" type="submit" disabled={isPending}>
             Signup
           </Button>
         </div>

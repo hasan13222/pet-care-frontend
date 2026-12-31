@@ -8,14 +8,14 @@ const me = {
   _id: "me",
   name: "Test Owner",
   email: "owner@example.com",
-  phone: "",
-  address: "",
-  profile_picture: "",
+  // No phone or address: the server leaves out fields that were never set.
   following: [],
+  createdAt: "2020-01-02T12:00:00.000Z",
 };
 const friend = { ...me, _id: "friend", name: "Friendly Neighbour", email: "friend@example.com" };
 me.following.push({ _id: friend._id, name: friend.name, profile_picture: "" });
 const stranger = { ...me, _id: "stranger", name: "Premium Writer", email: "writer@example.com", following: [] };
+const archivist = { ...me, _id: "archivist", name: "Old Timer", email: "old@example.com", following: [] };
 const posts = [];
 const startedPayments = new Set();
 
@@ -51,6 +51,8 @@ const addPost = (user, { description, type = "regular", category, image_attachme
   posts.unshift(post);
   return post;
 };
+// Enough older posts for a second page of the feed.
+for (let i = 1; i <= 12; i++) addPost(archivist, { description: `<p>Old post ${i}.</p>`, category: "story" });
 addPost(friend, { description: "<p>Brush your dog weekly</p>", category: "tip" });
 addPost(stranger, {
   description: "<p>Train your parrot with patience, rewards and THE SECRET WORD</p>",
@@ -64,11 +66,16 @@ const routes = [
   ["POST", /^\/api\/auth\/login$/, ({ body }) =>
     body.email === me.email && body.password === "secret"
       ? { token: fakeJwt({ email: me.email }), refreshToken: fakeJwt(), data: me }
-      : { status: 401 }],
+      : { status: 400, message: "Password not matched" }],
   ["POST", /^\/api\/auth\/refresh-token$/, () => ({ data: { token: fakeJwt({ email: me.email }) } })],
-  ["POST", /^\/api\/auth\/signup$/, ({ body }) => ({ data: body })],
+  ["POST", /^\/api\/auth\/signup$/, ({ body }) =>
+    body.email === me.email
+      ? { status: 409, message: "This email is already in use" }
+      : { data: body }],
   ["POST", /^\/api\/auth\/change-password$/, ({ body }) =>
-    body.oldPassword === "secret" && body.newPassword ? { data: {} } : { status: 400 }, "auth"],
+    body.oldPassword === "secret" && body.newPassword
+      ? { data: {} }
+      : { status: 400, message: "Old Password not matched" }, "auth"],
   ["POST", /^\/api\/auth\/forget-password$/, ({ body }) =>
     body.email === me.email ? { data: {} } : { status: 404 }],
   ["POST", /^\/api\/auth\/reset-password$/, ({ body }) =>
@@ -77,15 +84,35 @@ const routes = [
   ["GET", /^\/api\/users$/, () => ({ data: [me, friend, stranger] }), "auth"],
   ["GET", /^\/api\/users\/followers\/\w+$/, () => ({ data: [] }), "auth"],
   ["GET", /^\/api\/users\/me$/, () => ({ data: me }), "auth"],
+  ["PUT", /^\/api\/users\/me$/, ({ body }) => ({ data: Object.assign(me, body) }), "auth"],
+  // A local path, so that the browser does not need the image host.
+  ["POST", /^\/api\/uploads$/, ({ body, type }) =>
+    type?.startsWith("image/") && body.length > 0
+      ? { status: 201, data: { url: "/uploaded.png" } }
+      : { status: 400, message: "Please choose a JPEG, PNG, GIF or WebP image" }, "auth"],
   ["GET", /^\/api\/posts\/summary\/total$/, () => ({ data: { posts: 2, premiumPosts: 1, tips: 2 } })],
   ["GET", /^\/api\/posts\/my-post$/, () => ({ data: posts.filter((p) => p.user === me).map(view) }), "auth"],
-  ["GET", /^\/api\/posts$/, () => ({ data: posts.map(view) }), "auth"],
+  ["GET", /^\/api\/posts$/, ({ query }) => {
+    const start = query.has("before") ? posts.findIndex((p) => p._id === query.get("before")) + 1 : 0;
+    const limit = Number(query.get("limit")) || posts.length;
+    return { data: posts.slice(start, start + limit).map(view) };
+  }, "auth"],
   ["POST", /^\/api\/posts$/, ({ body }) => ({ data: view(addPost(me, body)) }), "auth"],
-  ["PATCH", /^\/api\/posts\/([\w-]+)\/interact$/, ({ body, id }) => {
+  ["PATCH", /^\/api\/posts\/([\w-]+)$/, ({ body, id }) => {
+    const post = posts.find((p) => p._id === id);
+    return post ? { data: view(Object.assign(post, body)) } : { status: 404, message: "Post not found" };
+  }, "auth"],
+  ["PATCH", /^\/api\/posts\/([\w-]+)\/interact$/, ({ body, id, query }) => {
     const post = posts.find((p) => p._id === id);
     if (!post) return { status: 404 };
     if (body.upvote) post.upvote.push(body.upvote);
     if (body.downvote) post.downvote.push(body.downvote);
+    if (body.comments) {
+      const { _id, comment } = body.comments;
+      if (!comment) return { status: 400, message: "The text can not be empty" };
+      if (query.get("updateComment") === "edit") post.comments.find((c) => c._id === _id).comment = comment;
+      else post.comments.push({ _id: `comment-${post.comments.length + 1}`, userId: me, comment, createdAt: new Date().toISOString() });
+    }
     return { data: view(post) };
   }, "auth"],
   ["PATCH", /^\/api\/posts\/([\w-]+)\/payment$/, ({ id }) => {
@@ -112,9 +139,12 @@ function isAccepted(authorization = "") {
 }
 
 createServer(async (req, res) => {
-  let raw = "";
-  for await (const chunk of req) raw += chunk;
-  const path = req.url.split("?")[0];
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const raw = Buffer.concat(chunks);
+  const { pathname: path, searchParams: query } = new URL(req.url, "http://mock");
+  const type = req.headers["content-type"];
+  const isJson = raw.length > 0 && type?.includes("json");
   const route = routes.find(([method, pattern]) => method === req.method && pattern.test(path));
 
   let result = { status: 404 };
@@ -124,7 +154,12 @@ createServer(async (req, res) => {
     result =
       auth && !loggedIn
         ? { status: 401 }
-        : handler({ body: raw ? JSON.parse(raw) : {}, id: path.match(pattern)[1] });
+        : handler({
+            body: isJson ? JSON.parse(raw.toString()) : raw,
+            id: path.match(pattern)[1],
+            query,
+            type,
+          });
   }
   const { status = 200, ...payload } = result;
   res.writeHead(status, { "content-type": "application/json" });

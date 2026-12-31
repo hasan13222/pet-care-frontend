@@ -1,10 +1,11 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { apiError } from "../../../helpers/apiError";
 import { createCookieStore } from "../../../helpers/cookies";
 import { fakeJwt } from "../../../helpers/jwt.mjs";
 
 const { axiosPublic, axiosSecure, jar } = vi.hoisted(() => ({
-  axiosPublic: Object.assign(vi.fn(), { post: vi.fn() }),
+  axiosPublic: Object.assign(vi.fn(), { post: vi.fn(), put: vi.fn() }),
   axiosSecure: { post: vi.fn() },
   jar: {} as { store: ReturnType<typeof createCookieStore> },
 }));
@@ -28,6 +29,7 @@ beforeEach(() => {
   jar.store = createCookieStore();
   axiosPublic.mockReset();
   axiosPublic.post.mockReset();
+  axiosPublic.put.mockReset().mockResolvedValue({ data: {} });
   axiosSecure.post.mockReset();
 });
 
@@ -69,9 +71,13 @@ describe("loginUser", () => {
     expect(jar.store.get("refreshToken")).toBeUndefined();
   });
 
-  it("rethrows request errors", async () => {
-    axiosPublic.post.mockRejectedValue(new Error("wrong password"));
-    await expect(loginUser(credentials)).rejects.toThrow("wrong password");
+  // Next.js hides the message of a thrown error, so it has to be a value.
+  it("returns the server's message", async () => {
+    axiosPublic.post.mockRejectedValue(apiError(400, { message: "Password not matched" }));
+    await expect(loginUser(credentials)).resolves.toEqual({
+      success: false,
+      message: "Password not matched",
+    });
   });
 });
 
@@ -170,10 +176,63 @@ describe("getNewAccessToken", () => {
   });
 });
 
-it("signupUser posts without authentication", async () => {
-  axiosPublic.post.mockResolvedValue({ data: { success: true } });
-  await expect(signupUser(credentials)).resolves.toEqual({ success: true });
-  expect(axiosPublic.post).toHaveBeenCalledWith("/api/auth/signup", credentials);
+describe("signupUser", () => {
+  const account = { name: "Sam", ...credentials };
+  const picture = new FormData();
+  picture.append("image", new File(["cat"], "cat.png", { type: "image/png" }));
+  const headers = { Authorization: "Bearer new" };
+
+  const answer = (responses: Record<string, unknown>) =>
+    axiosPublic.post.mockImplementation(async (url: string) => {
+      const response = responses[url];
+      if (response instanceof Error) throw response;
+      return { data: response };
+    });
+
+  it("posts without authentication", async () => {
+    answer({ "/api/auth/signup": { success: true } });
+    await expect(signupUser(account)).resolves.toEqual({ success: true, pictureFailed: false });
+    expect(axiosPublic.post.mock.calls).toEqual([["/api/auth/signup", account]]);
+  });
+
+  it("uploads the picture as the new user, without starting a session", async () => {
+    answer({
+      "/api/auth/signup": { success: true },
+      "/api/auth/login": { token: "new" },
+      "/api/uploads": { data: { url: "https://i.ibb.co/cat.png" } },
+    });
+    await expect(signupUser(account, picture)).resolves.toMatchObject({ pictureFailed: false });
+    expect(axiosPublic.post).toHaveBeenCalledWith("/api/uploads", Buffer.from("cat"), {
+      headers: { ...headers, "Content-Type": "image/png" },
+    });
+    expect(axiosPublic.put).toHaveBeenCalledWith(
+      "/api/users/me",
+      { profile_picture: "https://i.ibb.co/cat.png" },
+      { headers },
+    );
+    expect(jar.store.get("accessToken")).toBeUndefined();
+  });
+
+  it("keeps the account when the picture upload fails", async () => {
+    answer({
+      "/api/auth/signup": { success: true },
+      "/api/auth/login": { token: "new" },
+      "/api/uploads": new Error("offline"),
+    });
+    await expect(signupUser(account, picture)).resolves.toEqual({
+      success: true,
+      pictureFailed: true,
+    });
+  });
+
+  it("uploads nothing when the account is refused", async () => {
+    answer({ "/api/auth/signup": apiError(409, { message: "This email is already in use" }) });
+    await expect(signupUser(account, picture)).resolves.toEqual({
+      success: false,
+      message: "This email is already in use",
+    });
+    expect(axiosPublic.post).toHaveBeenCalledTimes(1);
+  });
 });
 
 it("changeUserPassword uses the authenticated client", async () => {

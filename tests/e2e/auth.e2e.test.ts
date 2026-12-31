@@ -36,6 +36,7 @@ test("logs in and out", async ({ page }) => {
 test("shows an error for a wrong password", async ({ page }) => {
   await login(page, "wrong");
   await expect(page.getByText("Login error", { exact: true })).toBeVisible();
+  await expect(page.getByText("Password not matched", { exact: true })).toBeVisible();
   await expect(page).toHaveURL("/login");
 });
 
@@ -47,6 +48,17 @@ test("signs up and continues to login", async ({ page }) => {
   await form.getByLabel("Password").fill("secret");
   await form.getByRole("button", { name: "Signup" }).click();
   await expect(page).toHaveURL("/login");
+});
+
+test("explains why a signup is refused", async ({ page }) => {
+  await page.goto("/signup");
+  const form = page.locator("form");
+  await form.getByLabel("Name").fill("Copycat");
+  await form.getByLabel("Email").fill("owner@example.com");
+  await form.getByLabel("Password").fill("secret");
+  await form.getByRole("button", { name: "Signup" }).click();
+  await expect(page.getByText("This email is already in use", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL("/signup");
 });
 
 test("keeps the tokens out of reach of scripts", async ({ page }) => {

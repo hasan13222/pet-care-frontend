@@ -1,23 +1,9 @@
 "use client";
-import { useContext, useEffect, useState } from "react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import "react-quill/dist/quill.snow.css";
-import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
+import EditorDialog from "@/components/shared/EditorDialog";
 import { useInteractPost } from "@/hooks/post.hooks";
 import { useGetMyProfile } from "@/hooks/user.hooks";
 
-const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
 const PostInteract = ({ postInfo }: any) => {
 
   const { data: userData } = useGetMyProfile();
@@ -26,17 +12,10 @@ const PostInteract = ({ postInfo }: any) => {
   const [isUserUpvoted, setIsUserUpvoted] = useState(false);
   const [isUserDownvoted, setIsUserDownvoted] = useState(false);
   const [isUserCommented, setIsUserCommented] = useState(false);
-  const [alertOpen, setAlertOpen] = useState("");
-  const [value, setValue] = useState("");
 
-  const {mutate: interactPost} = useInteractPost(postInfo._id);
+  const { mutate: interactPost, isPending } = useInteractPost(postInfo._id);
 
-  const handleChange = (val: string) => {
-    setValue(val);
-  };
-  
   const handleInteract = (newInteraction: any) => {
-    setAlertOpen("close");
     if(isUserUpvoted && newInteraction.upvote){
       return;
     }
@@ -87,11 +66,8 @@ const PostInteract = ({ postInfo }: any) => {
           >
             {postInfo.downvote.length > 0 ? postInfo.downvote.length : "" } Dislike
           </button>
-          <AlertDialog
-            onOpenChange={() => setAlertOpen("open")}
-            open={alertOpen === "close" ? false : undefined}
-          >
-            <AlertDialogTrigger asChild>
+          <EditorDialog
+            trigger={
               <button
                 className={`text-sm border-l pl-2 font-medium ${
                   isUserCommented ? "text-secondary" : "text-gray-800"
@@ -100,35 +76,17 @@ const PostInteract = ({ postInfo }: any) => {
                 {postInfo.comments.length > 0 ? postInfo.comments.length : "" }{" "}
                 Comments
               </button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogDescription className="overflow-auto">
-                  <ReactQuill value={value} onChange={handleChange} />
-                  <div className="flex justify-between mt-5">
-                    <Button
-                      onClick={() =>
-                        handleInteract({
-                          comments: {
-                            userId: userData?.data?._id,
-                            comment: value,
-                          },
-                        })
-                      }
-                      size="lg"
-                      className="bg-primary font-bold"
-                      type="submit"
-                    >
-                      Comment
-                    </Button>
-                  </div>
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+            }
+            title="Write a comment"
+            submitLabel="Comment"
+            isPending={isPending}
+            onSubmit={(comment, close) =>
+              interactPost(
+                { postBody: { comments: { comment } } as any, query: {} },
+                { onSuccess: close }
+              )
+            }
+          />
         </div>
       </div>
     </>

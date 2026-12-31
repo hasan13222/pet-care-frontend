@@ -3,13 +3,11 @@ import { expect, login, test } from "../helpers/e2e";
 
 async function createPost(page: Page, text: string) {
   await page.locator(".create_post .ql-editor").fill(text);
-  await page.getByRole("combobox").click();
-  await page.getByRole("option", { name: "Tips" }).click();
   await page.getByRole("button", { name: "Post", exact: true }).click();
-  await expect(page.getByText("post creation success", { exact: true })).toBeVisible();
-  // The feed does not refresh by itself after a new post.
-  await page.reload();
-  return page.locator(".post_single", { hasText: text });
+  // The post appears without a reload.
+  const post = page.locator(".post_single", { hasText: text });
+  await expect(post).toBeVisible();
+  return post;
 }
 
 test.beforeEach(async ({ page }) => {
@@ -18,8 +16,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("creates a post that appears in the feed", async ({ page }) => {
-  const post = await createPost(page, `Cats like boxes ${Date.now()}`);
-  await expect(post).toBeVisible();
+  await createPost(page, `Cats like boxes ${Date.now()}`);
+  await expect(page.locator(".create_post .ql-editor")).toHaveText("");
 });
 
 test("likes a post", async ({ page }) => {
@@ -29,4 +27,71 @@ test("likes a post", async ({ page }) => {
   await expect(page.getByRole("button", { name: "UnFollow" })).toBeVisible();
   await post.getByRole("button", { name: "Like", exact: true }).click();
   await expect(post.getByRole("button", { name: "1 Like" })).toBeVisible();
+});
+
+test("adds images to a post", async ({ page }) => {
+  // Over 1 MB, which Next.js would refuse without the setting in next.config.mjs.
+  await page.getByLabel("Post images").setInputFiles({
+    name: "cat.png",
+    mimeType: "image/png",
+    buffer: Buffer.alloc(2 * 1024 * 1024, 1),
+  });
+  const post = await createPost(page, `Look at my cat ${Date.now()}`);
+  await expect(post.getByAltText("post attachment")).toHaveCount(1);
+  await expect(page.getByLabel("Post images")).toHaveValue("");
+});
+
+test("loads older posts while scrolling", async ({ page }) => {
+  const posts = page.locator(".post_single");
+  const oldest = posts.filter({ hasText: "Old post 1." });
+  await expect(posts).toHaveCount(10);
+  await expect(oldest).toHaveCount(0);
+
+  await posts.first().hover();
+  await expect(async () => {
+    await page.mouse.wheel(0, 5000);
+    await expect(oldest).toHaveCount(1, { timeout: 500 });
+  }).toPass();
+  await expect(page.getByText("No more data to load.")).toBeAttached();
+  // Every post is shown once.
+  const texts = await posts.locator(".post_body").allInnerTexts();
+  expect(new Set(texts).size).toBe(texts.length);
+});
+
+test("dates comments and refuses a blank edit", async ({ page }) => {
+  const post = await createPost(page, `Ask me anything ${Date.now()}`);
+  await post.getByRole("button", { name: "Comments" }).click();
+  const dialog = page.getByRole("alertdialog");
+  await dialog.locator(".ql-editor").fill("What about fish?");
+  await dialog.getByRole("button", { name: "Comment", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  const comment = post.locator(".comment_single");
+  await expect(comment).toContainText("What about fish?");
+  // Not 2020, when the author signed up.
+  await expect(comment).not.toContainText("01-02-20");
+
+  await comment.getByRole("button", { name: "Edit" }).click();
+  await expect(dialog.locator(".ql-editor")).toHaveText("What about fish?");
+  await dialog.locator(".ql-editor").fill("");
+  await dialog.getByRole("button", { name: "Update" }).click();
+  await expect(page.getByText("The text can not be empty", { exact: true })).toBeVisible();
+  await expect(dialog).toBeVisible();
+
+  await dialog.locator(".ql-editor").fill("What about birds?");
+  await dialog.getByRole("button", { name: "Update" }).click();
+  await expect(comment).toContainText("What about birds?");
+});
+
+test("edits a post on the profile page", async ({ page }) => {
+  const text = `Tpyo ${Date.now()}`;
+  await createPost(page, text);
+  await page.goto("/profile");
+  await page
+    .locator(".post_single", { hasText: text })
+    .getByRole("button", { name: "Edit post" })
+    .click();
+  const dialog = page.getByRole("alertdialog");
+  await dialog.locator(".ql-editor").fill(`Fixed ${text}`);
+  await dialog.getByRole("button", { name: "Update" }).click();
+  await expect(page.locator(".post_single", { hasText: `Fixed ${text}` })).toBeVisible();
 });

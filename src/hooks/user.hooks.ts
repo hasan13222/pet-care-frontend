@@ -8,6 +8,8 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useContext } from "react";
 import { AuthContext } from "@/provider/AuthProvider";
+import { unwrap } from "@/lib/apiResult";
+import { uploadImages } from "@/lib/uploadImages";
 import { toast } from "./use-toast";
 
 export const useGetMyProfile = () => {
@@ -28,16 +30,21 @@ export interface TUserProfile {
 
 export const useUpdateProfile = () => {
   const queryClient = useQueryClient();
-  return useMutation<any, Error, Partial<TUserProfile>>({
+  return useMutation<any, Error, Partial<TUserProfile> & { picture?: File }>({
     mutationKey: ["UPDATE_PROFILE"],
-    mutationFn: async (payload) => await updateProfile(payload),
+    mutationFn: async ({ picture, ...profile }) => {
+      if (picture) {
+        [profile.profile_picture] = await uploadImages([picture]);
+      }
+      return unwrap(await updateProfile(profile));
+    },
 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["get_my_profile"] });
-      toast({ title: "post update success" });
+      toast({ title: "profile update success" });
     },
     onError: (error) => {
-      toast({ title: "post update error", description: error.message });
+      toast({ title: "profile update error", description: error.message });
     },
   });
 };
@@ -46,7 +53,7 @@ export const useFollowUser = (userId: string) => {
   const queryClient = useQueryClient();
   return useMutation<any, Error, TFollow>({
     mutationKey: ["user_follow"],
-    mutationFn: async (payload) => await followUser(userId, payload),
+    mutationFn: async (payload) => unwrap(await followUser(userId, payload)),
     onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ["get_my_profile"] });
       toast({ title: "following success" });      
@@ -61,7 +68,7 @@ export const useUnFollowUser = (userId: string) => {
   const queryClient = useQueryClient();
   return useMutation<any, Error, TFollow>({
     mutationKey: ["user_unfollow"],
-    mutationFn: async (payload) => await unfollowUser(userId, payload),
+    mutationFn: async (payload) => unwrap(await unfollowUser(userId, payload)),
     onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ["get_my_profile"] });
       toast({ title: "unfollow success" });     

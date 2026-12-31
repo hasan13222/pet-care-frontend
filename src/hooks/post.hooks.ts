@@ -8,21 +8,41 @@ import {
   TPost,
   updatePost,
 } from "@/services/postService";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
-import { useQuery } from "@tanstack/react-query";
+import { unwrap } from "@/lib/apiResult";
+import { uploadImages } from "@/lib/uploadImages";
 
-export const useGetAllPosts = (params: any) => {
-  return useQuery({
+const PAGE_SIZE = 10;
+
+/** The feed, one page at a time. Each page is an array of posts. */
+export const useGetAllPosts = () => {
+  return useInfiniteQuery({
     queryKey: ["get_all_posts"],
-    queryFn: async () => await getAllPosts(params),
+    queryFn: async ({ pageParam }): Promise<any[]> =>
+      unwrap(await getAllPosts({ limit: PAGE_SIZE, before: pageParam })).data,
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.length < PAGE_SIZE ? undefined : lastPage[PAGE_SIZE - 1]._id,
   });
 };
+
+type TNewPost = Omit<TPost, "image_attachments"> & { images: File[] };
+
 export const useCreatePost = () => {
-  return useMutation<any, Error, TPost>({
+  const queryClient = useQueryClient();
+  return useMutation<any, Error, TNewPost>({
     mutationKey: ["CREATE_POST"],
-    mutationFn: async (payload) => await createPost(payload),
+    mutationFn: async ({ images, ...post }) => {
+      const image_attachments = await uploadImages(images);
+      return unwrap(await createPost({ ...post, image_attachments }));
+    },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["get_all_posts"] });
       toast({ title: "post creation success" });
     },
     onError: (error) => {
@@ -37,10 +57,12 @@ export const useCreatePost = () => {
 // }
 
 export const useUpdatePost = (postId: string) => {
+  const queryClient = useQueryClient();
   return useMutation<any, Error, Partial<TPost>>({
     mutationKey: ["UPDATE_POST"],
-    mutationFn: async (payload) => await updatePost(postId, payload),
+    mutationFn: async (payload) => unwrap(await updatePost(postId, payload)),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["get_all_posts"] });
       toast({ title: "post update success" });
     },
     onError: (error) => {
@@ -91,7 +113,7 @@ export const useInteractPost = (postId: string) => {
   return useMutation<any, Error, TInteractPost>({
     mutationKey: ["INTERACT_POST"],
     mutationFn: async (payload) =>
-      await interactPost(postId, payload.postBody, payload.query),
+      unwrap(await interactPost(postId, payload.postBody, payload.query)),
     onSuccess: () => {
       queryclient.invalidateQueries({ queryKey: ["get_all_posts"] });
       // toast({ title: "post interact success" });
@@ -103,10 +125,12 @@ export const useInteractPost = (postId: string) => {
 };
 
 export const useDeletePost = () => {
+  const queryClient = useQueryClient();
   return useMutation<any, Error, string>({
     mutationKey: ["DELETE_POST"],
-    mutationFn: async (postId) => await deletePost(postId),
+    mutationFn: async (postId) => unwrap(await deletePost(postId)),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["get_all_posts"] });
       toast({ title: "post delete success" });
     },
     onError: (error) => {

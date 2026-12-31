@@ -14,20 +14,22 @@ import { FaEdit } from "react-icons/fa";
 import { UpdateProfileForm } from "@/components/form/ProfileUpdateForm";
 import { useState } from "react";
 const ProfileEditComp = ({ userInfo }: any) => {
-  const [alertOpen, setAlertOpen] = useState("");
+  const [alertOpen, setAlertOpen] = useState(false);
   return (
     <AlertDialog
-      onOpenChange={() => setAlertOpen("open")}
-      open={alertOpen === "close" ? false : undefined}
+      onOpenChange={setAlertOpen}
+      open={alertOpen}
     >
       <AlertDialogTrigger asChild>
-        <FaEdit className="font-light text-gray-500 cursor-pointer" />
+        <button aria-label="Edit profile">
+          <FaEdit className="font-light text-gray-500" />
+        </button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogDescription className="overflow-auto h-[calc(100vh-100px)]">
             <UpdateProfileForm
-              setAlertOpen={setAlertOpen}
+              onSaved={() => setAlertOpen(false)}
               userInfo={userInfo}
             />
           </AlertDialogDescription>
