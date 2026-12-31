@@ -21,7 +21,7 @@ const ReactQuill = dynamic(() => import("react-quill-new"), {
   ssr: false,
   // As high as the empty editor, so that the feed does not jump.
   loading: () => (
-    <div className="h-[157px] rounded-md border border-line bg-background sm:h-[132px]" />
+    <div className="h-[157px] rounded-md border border-line-strong bg-background sm:h-[132px]" />
   ),
 });
 

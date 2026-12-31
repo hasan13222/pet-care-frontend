@@ -37,7 +37,7 @@ async function pay() {
       <PremiumUnlock postId="p1" />
     </QueryClientProvider>,
   );
-  await user.click(screen.getByRole("button", { name: "See Full Content" }));
+  await user.click(screen.getByRole("button", { name: "See Full Content for $20" }));
   await user.click(screen.getByRole("button", { name: "Pay $20" }));
 }
 

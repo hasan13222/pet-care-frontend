@@ -29,12 +29,12 @@ test("unlocks a premium post and its images after paying", async ({ page }) => {
   await expect(post).not.toContainText("THE SECRET WORD");
   await expect(image).toHaveCount(0);
 
-  await post.getByRole("button", { name: "See Full Content" }).click();
+  await post.getByRole("button", { name: "See Full Content for $20" }).click();
   await page.getByRole("button", { name: "Pay $20" }).click();
 
   await expect(post).toContainText("THE SECRET WORD");
   await expect(image).toHaveCount(1);
-  await expect(post.getByRole("button", { name: "See Full Content" })).toHaveCount(0);
+  await expect(post.getByRole("button", { name: "See Full Content for $20" })).toHaveCount(0);
 
   await page.reload();
   await expect(post).toContainText("THE SECRET WORD");

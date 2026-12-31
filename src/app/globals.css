@@ -37,10 +37,10 @@
 
 /* The editor's own stylesheet can load later, so these need to be more specific. */
 body .ql-toolbar.ql-snow {
-  @apply rounded-t-md border-line bg-background font-sans;
+  @apply rounded-t-md border-line-strong border-b-line bg-background font-sans;
 }
 body .ql-container.ql-snow {
-  @apply rounded-b-md border-line bg-white font-sans text-base;
+  @apply rounded-b-md border-line-strong bg-white font-sans text-base;
 }
 body .ql-container.ql-snow:focus-within {
   @apply ring-2 ring-primary;
@@ -50,6 +50,17 @@ body .ql-editor {
 }
 body .ql-editor.ql-blank::before {
   @apply not-italic text-muted;
+}
+
+/* The editor's own blue, on the buttons and the text size list. */
+body .ql-toolbar.ql-snow :is(button:hover, button:focus, button.ql-active, .ql-picker-label:hover, .ql-picker-label.ql-active, .ql-picker-item:hover, .ql-picker-item.ql-selected) {
+  @apply text-primary;
+}
+body .ql-toolbar.ql-snow :is(button:hover, button:focus, button.ql-active, .ql-picker-label:hover, .ql-picker-label.ql-active) :is(.ql-stroke, .ql-stroke-miter) {
+  @apply stroke-primary;
+}
+body .ql-toolbar.ql-snow :is(button:hover, button:focus, button.ql-active, .ql-picker-label:hover, .ql-picker-label.ql-active) .ql-fill {
+  @apply fill-primary;
 }
 
 /* Keep the fade of dialogs and toasts, without the movement. */
