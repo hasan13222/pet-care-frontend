@@ -18,7 +18,7 @@ it("keeps normal spaces and blank lines in saved text", () => {
 
 it("shows no date when there is none", () => {
   expect(formatDateTime(undefined)).toBe("");
-  expect(formatDateTime("2026-01-02T12:00:00")).toBe("01-02-26, 12:00:00 pm");
+  expect(formatDateTime("2026-01-02T12:00:00")).toBe("Jan 2, 2026, 12:00 pm");
 });
 
 it("hides missing profile values, also ones saved as text", () => {

@@ -2,18 +2,65 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-}
-
 @layer base {
   :root {
     --radius: 0.5rem;
+  }
+
+  ::selection {
+    @apply bg-secondary/50;
+  }
+}
+
+@layer components {
+  /* Posts and comments: the reset removes list markers and link styles. */
+  .rich-text {
+    overflow-wrap: anywhere;
+  }
+  .rich-text ul {
+    @apply list-disc pl-6;
+  }
+  .rich-text ol {
+    @apply list-decimal pl-6;
+  }
+  .rich-text a {
+    @apply text-primary underline underline-offset-2;
+  }
+  .rich-text h1 {
+    @apply text-xl font-semibold;
+  }
+  .rich-text h2,
+  .rich-text h3 {
+    @apply text-lg font-semibold;
+  }
+}
+
+/* The editor's own stylesheet can load later, so these need to be more specific. */
+body .ql-toolbar.ql-snow {
+  @apply rounded-t-md border-line bg-background font-sans;
+}
+body .ql-container.ql-snow {
+  @apply rounded-b-md border-line bg-white font-sans text-base;
+}
+body .ql-container.ql-snow:focus-within {
+  @apply ring-2 ring-primary;
+}
+body .ql-editor {
+  min-height: 5.5rem;
+}
+body .ql-editor.ql-blank::before {
+  @apply not-italic text-muted;
+}
+
+/* Keep the fade of dialogs and toasts, without the movement. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-in,
+  .animate-out {
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-exit-scale: 1 !important;
   }
 }

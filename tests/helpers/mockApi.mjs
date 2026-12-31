@@ -17,6 +17,7 @@ me.following.push({ _id: friend._id, name: friend.name, profile_picture: "" });
 const stranger = { ...me, _id: "stranger", name: "Premium Writer", email: "writer@example.com", following: [] };
 const archivist = { ...me, _id: "archivist", name: "Old Timer", email: "old@example.com", following: [] };
 const posts = [];
+let postCount = 0;
 const startedPayments = new Set();
 
 // Like the real server: a premium post is only a preview until it is paid, and
@@ -36,7 +37,7 @@ const view = ({ accessUser, ...post }) => {
 
 const addPost = (user, { description, type = "regular", category, image_attachments = [] }) => {
   const post = {
-    _id: `post-${posts.length + 1}`,
+    _id: `post-${++postCount}`,
     user,
     description,
     type,
@@ -113,6 +114,10 @@ const routes = [
     return { data: posts.slice(start, start + limit).map(view) };
   }, "auth"],
   ["POST", /^\/api\/posts$/, ({ body }) => ({ data: view(addPost(me, body)) }), "auth"],
+  ["DELETE", /^\/api\/posts\/([\w-]+)$/, ({ id }) => {
+    const index = posts.findIndex((p) => p._id === id);
+    return index < 0 ? { status: 404, message: "Post not found" } : { data: posts.splice(index, 1)[0] };
+  }, "auth"],
   ["PATCH", /^\/api\/posts\/([\w-]+)$/, ({ body, id }) => {
     const post = posts.find((p) => p._id === id);
     return post ? { data: view(Object.assign(post, body)) } : { status: 404, message: "Post not found" };

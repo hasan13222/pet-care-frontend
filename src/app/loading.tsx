@@ -1,9 +1,7 @@
-import React from 'react';
-
 const loading = () => {
     return (
-        <div className="flex w-svw h-svh justify-center items-center">
-            <h1>Loading...</h1>
+        <div role="status" className="flex min-h-[70svh] items-center justify-center text-muted">
+            Loading...
         </div>
     );
 };

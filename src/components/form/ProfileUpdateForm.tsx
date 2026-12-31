@@ -13,11 +13,10 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { fileInputStyle, Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { useEffect, useRef } from "react";
-import Image from "next/image";
-import avatar from "@/assets/images/man.png";
+import Avatar from "@/components/shared/Avatar";
 import { useUpdateProfile } from "@/hooks/user.hooks";
 import { IMAGE_TYPES } from "@/lib/imageFile";
 import { profileText } from "@/lib/text";
@@ -70,7 +69,7 @@ export function UpdateProfileForm({ userInfo, onSaved }: any) {
               <FormItem>
                 <FormLabel>Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="Name" {...field} />
+                  <Input autoComplete="name" placeholder="Name" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -86,7 +85,7 @@ export function UpdateProfileForm({ userInfo, onSaved }: any) {
               <FormItem>
                 <FormLabel>Phone</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="Phone" {...field} />
+                  <Input type="tel" autoComplete="tel" placeholder="Phone" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -101,7 +100,7 @@ export function UpdateProfileForm({ userInfo, onSaved }: any) {
               <FormItem>
                 <FormLabel>Address</FormLabel>
                 <FormControl>
-                  <Input placeholder="Address" {...field} />
+                  <Input autoComplete="street-address" placeholder="Address" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -109,12 +108,7 @@ export function UpdateProfileForm({ userInfo, onSaved }: any) {
           )}
         />
         <div>
-          <Image
-            src={userInfo?.profile_picture || avatar}
-            width={200}
-            height={100}
-            alt="profile"
-          />
+          <Avatar src={userInfo?.profile_picture} size={80} />
         </div>
         <FormItem>
           <FormLabel>Profile Picture</FormLabel>
@@ -123,11 +117,11 @@ export function UpdateProfileForm({ userInfo, onSaved }: any) {
             type="file"
             accept={IMAGE_TYPES}
             aria-label="Profile Picture"
-            placeholder="Profile Picture"
+            className={fileInputStyle}
           />
         </FormItem>
         <div className="flex justify-between">
-          <Button size="lg" className="bg-primary font-bold" type="submit" disabled={isPending}>
+          <Button size="lg" type="submit" disabled={isPending}>
             Update
           </Button>
         </div>

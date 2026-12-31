@@ -1,80 +1,56 @@
 "use client";
-import { IoHomeOutline } from "react-icons/io5";
-import { SlUserFollowing } from "react-icons/sl";
-import { FiUsers } from "react-icons/fi";
-import * as React from "react";
 import Link from "next/link";
-import { FaWpexplorer } from "react-icons/fa";
-import { cn } from "@/lib/utils";
+import { usePathname } from "next/navigation";
+import { Compass, House, UserCheck, Users } from "lucide-react";
 import {
   NavigationMenu,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
-  navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
-import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 
+const links = [
+  { href: "/", label: "Home", Icon: House },
+  { href: "/explore", label: "Explore", Icon: Compass },
+  { href: "/followers", label: "Followers", Icon: Users },
+  { href: "/following", label: "Following", Icon: UserCheck },
+];
+
+/** Without a login these links only lead back to the login page. */
+const pagesWithoutMenu = ["/login", "/signup", "/reset-password"];
+
+/** In the header on wide screens, a bar at the bottom on phones. */
 export function NavigationMenuComp() {
   const pathname = usePathname();
+  if (pagesWithoutMenu.includes(pathname)) {
+    return null;
+  }
   return (
-    <NavigationMenu>
-      <NavigationMenuList className="gap-2 sm:gap-5">
-        <NavigationMenuItem className="hover:opacity-60 hidden sm:block">
-          <NavigationMenuLink asChild style={{ background: pathname === "/" ? '#5e88b9' : "#ebf0f5", color: pathname === "/" ? "white": "black", padding: "8px 12px", height: "auto" }} className={navigationMenuTriggerStyle()}>
-            <Link href="/">
-              <IoHomeOutline size={15} />
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-        <NavigationMenuItem className="hover:opacity-60">
-          <NavigationMenuLink asChild style={{ background: pathname === "/explore" ? '#5e88b9' : "#ebf0f5", color: pathname === "/explore" ? "white": "black", padding: "8px 12px", height: "auto" }} className={navigationMenuTriggerStyle()}>
-            <Link href="/explore">
-              <FaWpexplorer size={15} />
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-        <NavigationMenuItem className="hover:opacity-60">
-          <NavigationMenuLink asChild style={{ background: pathname === "/followers" ? '#5e88b9' : "#ebf0f5", color: pathname === "/followers" ? "white": "black", padding: "8px 12px", height: "auto" }} className={navigationMenuTriggerStyle()}>
-            <Link href="/followers">
-              <FiUsers size={15} />
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-        <NavigationMenuItem className="hover:opacity-60">
-          <NavigationMenuLink asChild style={{ background: pathname === "/following" ? '#5e88b9' : "#ebf0f5", color: pathname === "/following" ? "white": "black", padding: "8px 12px", height: "auto" }} className={navigationMenuTriggerStyle()}>
-            <Link href="/following">
-              <SlUserFollowing size={15} />
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
+    <NavigationMenu className="fixed inset-x-0 bottom-0 max-w-none border-t border-line bg-white pb-[env(safe-area-inset-bottom)] sm:static sm:max-w-max sm:border-0 sm:bg-transparent sm:pb-0 [&>div]:w-full">
+      <NavigationMenuList className="space-x-0 sm:gap-1">
+        {links.map(({ href, label, Icon }) => {
+          const isActive = pathname === href;
+          return (
+            <NavigationMenuItem key={href} className="flex-1">
+              <NavigationMenuLink asChild active={isActive}>
+                <Link
+                  href={href}
+                  className={cn(
+                    "flex h-14 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:h-10 sm:flex-row sm:gap-2 sm:rounded-md sm:px-3 sm:text-sm",
+                    isActive
+                      ? "text-primary sm:bg-primary-soft"
+                      : "text-muted hover:text-primary sm:hover:bg-primary-soft"
+                  )}
+                >
+                  <Icon aria-hidden className="h-5 w-5 sm:h-4 sm:w-4" />
+                  {label}
+                </Link>
+              </NavigationMenuLink>
+            </NavigationMenuItem>
+          );
+        })}
       </NavigationMenuList>
     </NavigationMenu>
   );
 }
-
-const ListItem = React.forwardRef<
-  React.ElementRef<"a">,
-  React.ComponentPropsWithoutRef<"a">
->(({ className, title, children, ...props }, ref) => {
-  return (
-    <li>
-      <NavigationMenuLink asChild>
-        <a
-          ref={ref}
-          className={cn(
-            "block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
-            className
-          )}
-          {...props}
-        >
-          <div className="text-sm font-medium leading-none">{title}</div>
-          <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
-            {children}
-          </p>
-        </a>
-      </NavigationMenuLink>
-    </li>
-  );
-});
-ListItem.displayName = "ListItem";

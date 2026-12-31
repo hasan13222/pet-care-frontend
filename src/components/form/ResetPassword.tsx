@@ -36,13 +36,11 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
   });
 
   function onSubmit(data: z.infer<typeof FormSchema>) {
-    handleUserResetPassword({ token: token!, ...data });
-  }
-  if (isPending) {
     toast({
       title: "Please wait...",
-      description: <p>Your Password is changing.</p>,
+      description: <p>Your password is changing.</p>,
     });
+    handleUserResetPassword({ token: token!, ...data });
   }
   
   if (!token) {
@@ -61,7 +59,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
               <FormItem>
                 <FormLabel>New Password</FormLabel>
                 <FormControl>
-                  <Input type="password" placeholder="New Password" {...field} />
+                  <Input type="password" autoComplete="new-password" placeholder="New Password" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -69,7 +67,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
           )}
         />
         <div className="flex justify-between">
-          <Button size="lg" className="bg-primary font-bold" type="submit">
+          <Button size="lg" type="submit" disabled={isPending}>
             Reset Password
           </Button>
         </div>

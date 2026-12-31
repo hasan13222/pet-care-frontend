@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { fileInputStyle } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import dynamic from "next/dynamic";
 import { toast } from "@/hooks/use-toast";
@@ -16,7 +17,13 @@ import { useCreatePost } from "@/hooks/post.hooks";
 import { IMAGE_TYPES } from "@/lib/imageFile";
 import { isBlankHtml, toSavedHtml } from "@/lib/text";
 
-const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
+const ReactQuill = dynamic(() => import("react-quill-new"), {
+  ssr: false,
+  // As high as the empty editor, so that the feed does not jump.
+  loading: () => (
+    <div className="h-[157px] rounded-md border border-line bg-background sm:h-[132px]" />
+  ),
+});
 
 const PostEditor = () => {
   const [value, setValue] = useState("");
@@ -54,14 +61,28 @@ const PostEditor = () => {
 
   return (
     <>
-      <ReactQuill value={value} onChange={setValue} />
-      <div className="flex justify-between items-center">
+      <ReactQuill
+        value={value}
+        onChange={setValue}
+        placeholder="Share a tip or a story about your pet"
+      />
+      <div>
+        <input
+          ref={postAttachmentRef}
+          multiple
+          type="file"
+          accept={IMAGE_TYPES}
+          aria-label="Post images"
+          className={fileInputStyle}
+        />
+      </div>
+      <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Select
             value={category}
             onValueChange={setCategory}
           >
-            <SelectTrigger className="h-[35px] text-gray-500">
+            <SelectTrigger aria-label="Category" className="h-9 w-24">
               <SelectValue placeholder="Theme" />
             </SelectTrigger>
             <SelectContent color="green">
@@ -73,11 +94,11 @@ const PostEditor = () => {
           <Checkbox
             checked={isPremium}
             onCheckedChange={(checked) => setIsPremium(checked === true)}
-            id="terms"
+            id="premium"
           />
           <label
-            htmlFor="terms"
-            className="text-sm text-gray-500 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+            htmlFor="premium"
+            className="py-2 text-sm leading-none text-muted peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
           >
             Premium
           </label>
@@ -86,27 +107,9 @@ const PostEditor = () => {
         <Button
           onClick={handleCreatePost}
           disabled={isPending}
-          size="sm"
-          className="bg-primary"
-          variant="default"
         >
           Post
         </Button>
-      </div>
-      <div>
-        <input
-          ref={postAttachmentRef}
-          multiple
-          type="file"
-          accept={IMAGE_TYPES}
-          aria-label="Post images"
-          className="block w-full text-sm text-slate-500
-                    file:mr-4 file:py-2 file:px-4
-                    file:rounded-full file:border-0
-                    file:text-sm file:font-semibold
-                    file:bg-violet-50 file:text-primary
-                    hover:file:bg-violet-100"
-        />
       </div>
     </>
   );

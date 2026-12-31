@@ -1,7 +1,6 @@
 "use client";
-import Image from "next/image";
 import ReactHTMLParser from "html-react-parser";
-import avatar from "@/assets/images/man.png";
+import Avatar from "@/components/shared/Avatar";
 import EditorDialog from "@/components/shared/EditorDialog";
 import { formatDateTime } from "@/lib/text";
 import { useInteractPost } from "@/hooks/post.hooks";
@@ -23,33 +22,27 @@ const PostComments = ({ postInfo }: any) => {
 
   return (
     <>
-      <div className="comments my-2">
-        {postInfo.comments.length > 0 && <h2 className="text-base font-medium">Comments</h2>}
+      <div className="comments">
+        {postInfo.comments.length > 0 && <h3 className="mt-3 text-sm font-semibold">Comments</h3>}
         {postInfo.comments.map((comment: any) => (
-          <div key={comment._id} className="comment_single border-b my-2">
+          <div key={comment._id} className="comment_single my-3">
             <div className="comment_header">
               <div className="user flex items-start gap-2">
-                <Image
-                  className="rounded-full border-2 border-secondary cursor-pointer"
-                  src={comment?.userId?.profile_picture || avatar}
-                  width={35}
-                  height={35}
-                  alt="profile picture"
-                />
-                <div className="flex-1">
-                  <div className="user_details bg-gray-400/10 rounded-md mb-2 py-2 px-3">
-                    <h3 className="text-sm font-medium">
-                      {comment.userId?.name || "Anonymous"} <span className="font-normal text-[10px]">{formatDateTime(comment.createdAt)}</span>
-                    </h3>
+                <Avatar src={comment?.userId?.profile_picture} size={32} />
+                <div className="min-w-0 flex-1">
+                  <div className="user_details bg-background rounded-md mb-2 py-2 px-3">
+                    <h4 className="text-sm font-medium">
+                      {comment.userId?.name || "Anonymous"} <span className="text-xs font-normal text-muted">{formatDateTime(comment.createdAt)}</span>
+                    </h4>
 
-                    <div className="comment_body text-sm">
+                    <div className="comment_body rich-text text-sm">
                       {ReactHTMLParser(comment.comment)}
                     </div>
 
-                    <div className="comment_footer flex gap-2">
+                    <div className="comment_footer flex gap-4">
                       <EditorDialog
                         trigger={
-                          <button className="text-sm text-orange-300 hover:text-gray-800">
+                          <button className="min-h-7 min-w-7 rounded text-left text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                             Reply
                           </button>
                         }
@@ -70,7 +63,7 @@ const PostComments = ({ postInfo }: any) => {
                         <>
                           <EditorDialog
                             trigger={
-                              <button className="text-sm border-l pl-2 text-orange-300 hover:text-gray-800">
+                              <button className="min-h-7 min-w-7 rounded text-left text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                                 Edit
                               </button>
                             }
@@ -96,7 +89,7 @@ const PostComments = ({ postInfo }: any) => {
                                 },
                               })
                             }
-                            className="text-sm border-l pl-2 text-red-400 hover:text-gray-800"
+                            className="min-h-7 min-w-7 rounded text-left text-xs font-medium text-danger hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                           >
                             Delete
                           </button>

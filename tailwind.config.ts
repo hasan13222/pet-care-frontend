@@ -10,11 +10,18 @@ const config: Config = {
   theme: {
   	extend: {
   		colors: {
-			primary: '#5e88b9',
-			secondary: '#d2a1d6',
-			accent: '#c2739c',
+			// Text and buttons use DEFAULT (at least 4.5:1); `soft` is for tinted surfaces.
+			primary: { DEFAULT: '#3a6496', soft: '#e6eef6' },
+			secondary: { DEFAULT: '#d2a1d6', soft: '#f7ebf6' },
+			accent: '#a34d7b',
 			background: '#f6f9fb',
 			paragraph: '#0a1016',
+			muted: '#51606f',
+			line: '#d8e1ea',
+			danger: '#b42318',
+  		},
+  		fontFamily: {
+  			sans: ['var(--font-geist-sans)', 'system-ui', 'sans-serif'],
   		},
   		borderRadius: {
   			lg: 'var(--radius)',

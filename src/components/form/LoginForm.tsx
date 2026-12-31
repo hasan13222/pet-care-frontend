@@ -8,6 +8,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -51,13 +52,11 @@ export function LoginForm() {
   });
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
-    handleUserLogin(data);
-  }
-  if (isPending) {
     toast({
       title: "Please wait...",
-      description: <p>Your are logging in.</p>,
+      description: <p>You are logging in.</p>,
     });
+    handleUserLogin(data);
   }
 
   // handle forget password
@@ -80,7 +79,7 @@ export function LoginForm() {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input placeholder="Email" {...field} />
+                  <Input autoComplete="email" inputMode="email" placeholder="Email" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -95,56 +94,55 @@ export function LoginForm() {
               <FormItem>
                 <FormLabel>Password</FormLabel>
                 <FormControl>
-                  <Input type="password" placeholder="Password" {...field} />
+                  <Input type="password" autoComplete="current-password" placeholder="Password" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             </>
           )}
         />
-        <div className="flex justify-between">
-          <Button size="lg" className="bg-primary font-bold" type="submit">
+        <div className="flex items-center justify-between">
+          <Button size="lg" type="submit" disabled={isPending}>
             Login
           </Button>
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button type="button" variant="link">
-                Forget Password?
+                Forgot Password?
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
+                <AlertDialogTitle>Reset your password</AlertDialogTitle>
                 <AlertDialogDescription>
-                  <FormLabel>
-                    Provide your email to get link to reset your password.
-                  </FormLabel>
-                  <FormControl className="mt-1">
-                    <Input
-                      type="email"
-                      ref={forgetPassEmailRef}
-                      placeholder="Email"
-                    />
-                  </FormControl>
+                  Provide your email to get a link to reset your password.
                 </AlertDialogDescription>
               </AlertDialogHeader>
+              <Input
+                type="email"
+                autoComplete="email"
+                aria-label="Email for the reset link"
+                ref={forgetPassEmailRef}
+                placeholder="Email"
+              />
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction onClick={forgetPasswordHandler}>
-                  Forget Password
+                  Send reset link
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
         </div>
-        <hr />
+        <hr className="border-line" />
         <div className="flex justify-between items-center">
-          <p className="text-center text-gray-500">
+          <p className="text-sm text-muted">
             Don't have an account yet?
           </p>
           <Button
             onClick={() => router.push("/signup")}
             type="button"
-            className="bg-accent"
+            variant="outline"
           >
             Create Account
           </Button>

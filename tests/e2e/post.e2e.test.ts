@@ -87,7 +87,7 @@ test("dates comments and refuses a blank edit", async ({ page }) => {
   const comment = post.locator(".comment_single");
   await expect(comment).toContainText("What about fish?");
   // Not 2020, when the author signed up.
-  await expect(comment).not.toContainText("01-02-20");
+  await expect(comment).not.toContainText("Jan 2, 2020");
 
   await comment.getByRole("button", { name: "Edit" }).click();
   await expect(dialog.locator(".ql-editor")).toHaveText("What about fish?");
@@ -113,6 +113,23 @@ test("edits a post on the profile page", async ({ page }) => {
   await dialog.locator(".ql-editor").fill(`Fixed ${text}`);
   await dialog.getByRole("button", { name: "Update" }).click();
   await expect(page.locator(".post_single", { hasText: `Fixed ${text}` })).toBeVisible();
+});
+
+test("asks before deleting a post", async ({ page }) => {
+  const text = `Delete me ${Date.now()}`;
+  await createPost(page, text);
+  await page.goto("/profile");
+  const post = page.locator(".post_single", { hasText: text });
+  const dialog = page.getByRole("alertdialog");
+
+  await post.getByRole("button", { name: "Delete post" }).click();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(post).toBeVisible();
+
+  await post.getByRole("button", { name: "Delete post" }).click();
+  await dialog.getByRole("button", { name: "Delete" }).click();
+  await expect(post).toHaveCount(0);
 });
 
 test("shows the posts of a deleted user as anonymous", async ({ page }) => {

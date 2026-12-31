@@ -95,9 +95,9 @@ test("changes the password of the logged-in account", async ({ page }) => {
 
 test("resets a forgotten password from the emailed link", async ({ page }) => {
   await page.goto("/login");
-  await page.getByRole("button", { name: "Forget Password?" }).click();
+  await page.getByRole("button", { name: "Forgot Password?" }).click();
   await page.getByRole("alertdialog").getByPlaceholder("Email").fill("owner@example.com");
-  await page.getByRole("button", { name: "Forget Password", exact: true }).click();
+  await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByText(/Link sent to your email/).first()).toBeVisible();
 
   await page.goto("/reset-password?token=valid-reset-token");

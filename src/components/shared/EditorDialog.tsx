@@ -63,19 +63,14 @@ const EditorDialog = ({
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
         </AlertDialogHeader>
-        <div className="overflow-auto text-sm text-muted-foreground">
+        <div className="min-w-0">
           <ReactQuill value={value} onChange={setValue} />
-          <Button
-            onClick={handleSubmit}
-            disabled={isPending}
-            size="lg"
-            className="bg-primary font-bold mt-5"
-          >
-            {submitLabel}
-          </Button>
         </div>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <Button onClick={handleSubmit} disabled={isPending}>
+            {submitLabel}
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
