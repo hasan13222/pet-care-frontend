@@ -12,6 +12,7 @@ vi.mock("next/headers", () => ({
 }));
 
 import {
+  confirmPaymentPost,
   createPost,
   deletePost,
   getAllPosts,
@@ -60,11 +61,23 @@ describe("writes", () => {
     expect(revalidateTag.mock.calls.flat()).toEqual(["my-posts", "user-posts"]);
   });
 
-  it("starts a payment for the given user", async () => {
-    await paymentPost("p1", { accessUser: "u1" });
-    expect(axiosSecure.patch).toHaveBeenCalledWith("/api/posts/p1/payment", {
-      accessUser: "u1",
-    });
+  it("starts a payment without refreshing anything yet", async () => {
+    axiosSecure.patch.mockResolvedValue({ data: { data: { hasAccess: false } } });
+    await paymentPost("p1");
+    expect(axiosSecure.patch).toHaveBeenCalledWith("/api/posts/p1/payment");
+    expect(revalidateTag).not.toHaveBeenCalled();
+  });
+
+  it("refreshes both post lists when an earlier payment unlocks the post", async () => {
+    axiosSecure.patch.mockResolvedValue({ data: { data: { hasAccess: true } } });
+    await paymentPost("p1");
+    expect(revalidateTag.mock.calls.flat()).toEqual(["my-posts", "user-posts"]);
+  });
+
+  it("confirms a payment and refreshes both post lists", async () => {
+    await confirmPaymentPost("p1");
+    expect(axiosSecure.patch).toHaveBeenCalledWith("/api/posts/p1/payment/confirm");
+    expect(revalidateTag.mock.calls.flat()).toEqual(["my-posts", "user-posts"]);
   });
 
   it("rethrows errors and leaves the cache alone", async () => {

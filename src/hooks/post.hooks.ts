@@ -1,4 +1,5 @@
 import {
+  confirmPaymentPost,
   createPost,
   deletePost,
   getAllPosts,
@@ -48,14 +49,29 @@ export const useUpdatePost = (postId: string) => {
   });
 };
 
-export type TPayment = {
-  accessUser: string;
-};
-export const usePaymentPost = (postId: string) => {
+/** `chargeCard` pays with Stripe in the browser and throws if that fails. */
+export const usePaymentPost = (
+  postId: string,
+  chargeCard: (clientSecret: string) => Promise<void>
+) => {
   const queryClient = useQueryClient();
-  return useMutation<any, Error, TPayment>({
+  return useMutation<void, Error, void>({
     mutationKey: ["PAYMENT_POST"],
-    mutationFn: async (payload) => await paymentPost(postId, payload),
+    mutationFn: async () => {
+      const { data } = await paymentPost(postId).catch(() => {
+        throw new Error("The payment could not be started. Please try again.");
+      });
+      // Set when an earlier payment went through but was never confirmed.
+      if (data.hasAccess) {
+        return;
+      }
+      await chargeCard(data.clientSecret);
+      await confirmPaymentPost(postId).catch(() => {
+        throw new Error(
+          "You have paid, but the post is not unlocked yet. Press Pay again: you will not be charged twice."
+        );
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["get_all_posts"] });
       toast({ title: "post payment success" });

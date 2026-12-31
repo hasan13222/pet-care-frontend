@@ -15,7 +15,23 @@ const me = {
 };
 const friend = { ...me, _id: "friend", name: "Friendly Neighbour", email: "friend@example.com" };
 me.following.push({ _id: friend._id, name: friend.name, profile_picture: "" });
+const stranger = { ...me, _id: "stranger", name: "Premium Writer", email: "writer@example.com", following: [] };
 const posts = [];
+const startedPayments = new Set();
+
+// Like the real server: a premium post is only a preview until it is paid.
+const view = (post) => {
+  const isLocked =
+    post.type === "premium" && post.user !== me && !post.accessUser.includes(me._id);
+  if (!isLocked) return { ...post, isLocked };
+  const text = post.description.replace(/<[^>]+>/g, "");
+  return {
+    ...post,
+    isLocked,
+    description: text.slice(0, text.length / 3),
+    image_attachments: [],
+  };
+};
 
 const addPost = (user, { description, type = "regular", category, image_attachments = [] }) => {
   const post = {
@@ -36,6 +52,12 @@ const addPost = (user, { description, type = "regular", category, image_attachme
   return post;
 };
 addPost(friend, { description: "<p>Brush your dog weekly</p>", category: "tip" });
+addPost(stranger, {
+  description: "<p>Train your parrot with patience, rewards and THE SECRET WORD</p>",
+  type: "premium",
+  category: "tip",
+  image_attachments: ["/parrot.png"],
+});
 
 const routes = [
   ["GET", /^\/health$/, () => ({})],
@@ -48,16 +70,29 @@ const routes = [
   ["GET", /^\/api\/users$/, () => ({ data: [me, friend] })],
   ["GET", /^\/api\/users\/followers\/\w+$/, () => ({ data: [] })],
   ["GET", /^\/api\/users\/me$/, () => ({ data: me }), "auth"],
-  ["GET", /^\/api\/posts\/summary\/total$/, () => ({ data: { posts: 1, premiumPosts: 0, tips: 1 } })],
-  ["GET", /^\/api\/posts\/my-post$/, () => ({ data: posts.filter((p) => p.user === me) }), "auth"],
-  ["GET", /^\/api\/posts$/, () => ({ data: posts })],
-  ["POST", /^\/api\/posts$/, ({ body }) => ({ data: addPost(me, body) }), "auth"],
+  ["GET", /^\/api\/posts\/summary\/total$/, () => ({ data: { posts: 2, premiumPosts: 1, tips: 2 } })],
+  ["GET", /^\/api\/posts\/my-post$/, () => ({ data: posts.filter((p) => p.user === me).map(view) }), "auth"],
+  ["GET", /^\/api\/posts$/, () => ({ data: posts.map(view) }), "auth"],
+  ["POST", /^\/api\/posts$/, ({ body }) => ({ data: view(addPost(me, body)) }), "auth"],
   ["PATCH", /^\/api\/posts\/([\w-]+)\/interact$/, ({ body, id }) => {
     const post = posts.find((p) => p._id === id);
     if (!post) return { status: 404 };
     if (body.upvote) post.upvote.push(body.upvote);
     if (body.downvote) post.downvote.push(body.downvote);
-    return { data: post };
+    return { data: view(post) };
+  }, "auth"],
+  ["PATCH", /^\/api\/posts\/([\w-]+)\/payment$/, ({ id }) => {
+    const post = posts.find((p) => p._id === id);
+    if (!post) return { status: 404 };
+    if (!view(post).isLocked) return { data: { hasAccess: true } };
+    startedPayments.add(id);
+    return { data: { hasAccess: false, clientSecret: `${id}_secret` } };
+  }, "auth"],
+  // Stripe is not involved here, so a started payment counts as paid.
+  ["PATCH", /^\/api\/posts\/([\w-]+)\/payment\/confirm$/, ({ id }) => {
+    if (!startedPayments.has(id)) return { status: 402 };
+    posts.find((p) => p._id === id).accessUser.push(me._id);
+    return { data: { hasAccess: true } };
   }, "auth"],
 ];
 
