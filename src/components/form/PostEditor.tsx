@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import "react-quill/dist/quill.snow.css";
+import "react-quill-new/dist/quill.snow.css";
 import {
   Select,
   SelectContent,
@@ -14,9 +14,9 @@ import dynamic from "next/dynamic";
 import { toast } from "@/hooks/use-toast";
 import { useCreatePost } from "@/hooks/post.hooks";
 import { IMAGE_TYPES } from "@/lib/imageFile";
-import { isBlankHtml } from "@/lib/text";
+import { isBlankHtml, toSavedHtml } from "@/lib/text";
 
-const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
+const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 
 const PostEditor = () => {
   const [value, setValue] = useState("");
@@ -36,7 +36,7 @@ const PostEditor = () => {
     toast({ title: "Post is uploading..." });
     createPost(
       {
-        description: value,
+        description: toSavedHtml(value),
         type: isPremium ? "premium" : "regular",
         category,
         images,

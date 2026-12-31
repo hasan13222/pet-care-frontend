@@ -21,32 +21,32 @@ export function NavigationMenuComp() {
     <NavigationMenu>
       <NavigationMenuList className="gap-2 sm:gap-5">
         <NavigationMenuItem className="hover:opacity-60 hidden sm:block">
-          <Link href="/" legacyBehavior passHref>
-            <NavigationMenuLink style={{ background: pathname === "/" ? '#5e88b9' : "#ebf0f5", color: pathname === "/" ? "white": "black", padding: "8px 12px", height: "auto" }} className={navigationMenuTriggerStyle()}>
+          <NavigationMenuLink asChild style={{ background: pathname === "/" ? '#5e88b9' : "#ebf0f5", color: pathname === "/" ? "white": "black", padding: "8px 12px", height: "auto" }} className={navigationMenuTriggerStyle()}>
+            <Link href="/">
               <IoHomeOutline size={15} />
-            </NavigationMenuLink>
-          </Link>
+            </Link>
+          </NavigationMenuLink>
         </NavigationMenuItem>
         <NavigationMenuItem className="hover:opacity-60">
-          <Link href="/explore" legacyBehavior passHref>
-            <NavigationMenuLink style={{ background: pathname === "/explore" ? '#5e88b9' : "#ebf0f5", color: pathname === "/explore" ? "white": "black", padding: "8px 12px", height: "auto" }} className={navigationMenuTriggerStyle()}>
+          <NavigationMenuLink asChild style={{ background: pathname === "/explore" ? '#5e88b9' : "#ebf0f5", color: pathname === "/explore" ? "white": "black", padding: "8px 12px", height: "auto" }} className={navigationMenuTriggerStyle()}>
+            <Link href="/explore">
               <FaWpexplorer size={15} />
-            </NavigationMenuLink>
-          </Link>
+            </Link>
+          </NavigationMenuLink>
         </NavigationMenuItem>
         <NavigationMenuItem className="hover:opacity-60">
-          <Link href="/followers" legacyBehavior passHref>
-            <NavigationMenuLink style={{ background: pathname === "/followers" ? '#5e88b9' : "#ebf0f5", color: pathname === "/followers" ? "white": "black", padding: "8px 12px", height: "auto" }} className={navigationMenuTriggerStyle()}>
+          <NavigationMenuLink asChild style={{ background: pathname === "/followers" ? '#5e88b9' : "#ebf0f5", color: pathname === "/followers" ? "white": "black", padding: "8px 12px", height: "auto" }} className={navigationMenuTriggerStyle()}>
+            <Link href="/followers">
               <FiUsers size={15} />
-            </NavigationMenuLink>
-          </Link>
+            </Link>
+          </NavigationMenuLink>
         </NavigationMenuItem>
         <NavigationMenuItem className="hover:opacity-60">
-          <Link href="/following" legacyBehavior passHref>
-            <NavigationMenuLink style={{ background: pathname === "/following" ? '#5e88b9' : "#ebf0f5", color: pathname === "/following" ? "white": "black", padding: "8px 12px", height: "auto" }} className={navigationMenuTriggerStyle()}>
+          <NavigationMenuLink asChild style={{ background: pathname === "/following" ? '#5e88b9' : "#ebf0f5", color: pathname === "/following" ? "white": "black", padding: "8px 12px", height: "auto" }} className={navigationMenuTriggerStyle()}>
+            <Link href="/following">
               <SlUserFollowing size={15} />
-            </NavigationMenuLink>
-          </Link>
+            </Link>
+          </NavigationMenuLink>
         </NavigationMenuItem>
       </NavigationMenuList>
     </NavigationMenu>

@@ -6,8 +6,9 @@ import { getUserFollowers, getUserProfile } from "@/services/userService";
 import Link from "next/link";
 import { profileText } from "@/lib/text";
 
-export default async function page({ params }: any) {
-  const { data: user } = await getUserProfile(params.userProfile);
+export default async function page({ params }: { params: Promise<{ userProfile: string }> }) {
+  const { userProfile } = await params;
+  const { data: user } = await getUserProfile(userProfile);
   const followers = await getUserFollowers(user?._id)
   return (
     <div className="font-[family-name:var(--font-geist-sans)]">
@@ -57,7 +58,7 @@ export default async function page({ params }: any) {
             </div>
           </div>
 
-          <Userposts userId={params.userProfile} />
+          <Userposts userId={userProfile} />
         </div>
       </main>
       <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center"></footer>

@@ -80,7 +80,6 @@ const routes = [
     body.email === me.email ? { data: {} } : { status: 404 }],
   ["POST", /^\/api\/auth\/reset-password$/, ({ body }) =>
     body.token === "valid-reset-token" && body.newPassword ? { data: {} } : { status: 400 }],
-  // The real server will require a login here once this frontend is live.
   ["GET", /^\/api\/users$/, () => ({ data: [me, friend, stranger] }), "auth"],
   ["GET", /^\/api\/users\/followers\/\w+$/, () => ({ data: [] }), "auth"],
   ["GET", /^\/api\/users\/me$/, () => ({ data: me }), "auth"],

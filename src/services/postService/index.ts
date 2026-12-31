@@ -2,7 +2,7 @@
 import { toFailure } from "@/lib/apiResult";
 import { API_URL } from "@/lib/apiUrl";
 import { axiosSecure } from "@/lib/axiosInstance";
-import { revalidateTag } from "next/cache";
+import { updateTag } from "next/cache";
 import { cookies } from "next/headers";
 
 export interface TPost {
@@ -13,8 +13,8 @@ export interface TPost {
 }
 
 const refreshPostLists = () => {
-  revalidateTag("my-posts");
-  revalidateTag("user-posts");
+  updateTag("my-posts");
+  updateTag("user-posts");
 };
 
 export const createPost = async (payload: TPost) => {
@@ -96,7 +96,7 @@ export const getAllPosts = async (params: TFeedPage) => {
 
 export const getUserPosts = async (userId: string) => {
   try {
-    const accessToken = cookies().get("accessToken")?.value;
+    const accessToken = (await cookies()).get("accessToken")?.value;
     const res = await fetch(
       `${API_URL}/api/posts/${userId}`,
       {

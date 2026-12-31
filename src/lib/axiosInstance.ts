@@ -8,13 +8,13 @@ export const axiosSecure = axios.create({baseURL: API_URL, withCredentials: true
 
 
 axiosSecure.interceptors.request.use(
-  function (config: InternalAxiosRequestConfig & { sent?: boolean }) {
+  async function (config: InternalAxiosRequestConfig & { sent?: boolean }) {
     // A retry already carries the renewed token; the cookie may still be old.
     if (config.sent) {
       return config;
     }
 
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const accessToken = cookieStore.get("accessToken")?.value;
 
     if (accessToken) {
@@ -44,10 +44,10 @@ axiosSecure.interceptors.response.use(
 
       config.headers["Authorization"] = `Bearer ${accessToken}`;
       try {
-        cookies().set("accessToken", accessToken, authCookieOptions());
+        (await cookies()).set("accessToken", accessToken, authCookieOptions());
       } catch {
         // Server components cannot set cookies while rendering. The retry still
-        // works, and a later server action or middleware run saves a new token.
+        // works, and a later server action or proxy run saves a new token.
       }
 
       return axiosSecure(config);

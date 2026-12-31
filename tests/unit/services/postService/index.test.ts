@@ -2,12 +2,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiError } from "../../../helpers/apiError";
 
-const { axiosSecure, revalidateTag } = vi.hoisted(() => ({
+const { axiosSecure, updateTag } = vi.hoisted(() => ({
   axiosSecure: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
-  revalidateTag: vi.fn(),
+  updateTag: vi.fn(),
 }));
 vi.mock("@/lib/axiosInstance", () => ({ axiosSecure }));
-vi.mock("next/cache", () => ({ revalidateTag }));
+vi.mock("next/cache", () => ({ updateTag }));
 vi.mock("next/headers", () => ({
   cookies: () => ({ get: () => ({ value: "token" }) }),
 }));
@@ -28,7 +28,7 @@ const post: TPost = { description: "<p>Hi</p>", type: "regular", category: "tip"
 const ok = { data: { success: true } };
 
 beforeEach(() => {
-  revalidateTag.mockReset();
+  updateTag.mockReset();
   axiosSecure.post.mockReset().mockResolvedValue(ok);
   axiosSecure.patch.mockReset().mockResolvedValue(ok);
   axiosSecure.delete.mockReset().mockResolvedValue(ok);
@@ -38,19 +38,19 @@ describe("writes", () => {
   it("creates a post and refreshes my posts", async () => {
     await expect(createPost(post)).resolves.toEqual(ok.data);
     expect(axiosSecure.post).toHaveBeenCalledWith("/api/posts", post);
-    expect(revalidateTag).toHaveBeenCalledWith("my-posts");
+    expect(updateTag).toHaveBeenCalledWith("my-posts");
   });
 
   it("updates a post and refreshes my posts", async () => {
     await updatePost("p1", { description: "new" });
     expect(axiosSecure.patch).toHaveBeenCalledWith("/api/posts/p1", { description: "new" });
-    expect(revalidateTag).toHaveBeenCalledWith("my-posts");
+    expect(updateTag).toHaveBeenCalledWith("my-posts");
   });
 
   it("deletes a post and refreshes my posts", async () => {
     await deletePost("p1");
     expect(axiosSecure.delete).toHaveBeenCalledWith("/api/posts/p1");
-    expect(revalidateTag).toHaveBeenCalledWith("my-posts");
+    expect(updateTag).toHaveBeenCalledWith("my-posts");
   });
 
   it("sends interactions with their query and refreshes both post lists", async () => {
@@ -59,26 +59,26 @@ describe("writes", () => {
     expect(axiosSecure.patch).toHaveBeenCalledWith("/api/posts/p1/interact", post, {
       params: query,
     });
-    expect(revalidateTag.mock.calls.flat()).toEqual(["my-posts", "user-posts"]);
+    expect(updateTag.mock.calls.flat()).toEqual(["my-posts", "user-posts"]);
   });
 
   it("starts a payment without refreshing anything yet", async () => {
     axiosSecure.patch.mockResolvedValue({ data: { data: { hasAccess: false } } });
     await paymentPost("p1");
     expect(axiosSecure.patch).toHaveBeenCalledWith("/api/posts/p1/payment");
-    expect(revalidateTag).not.toHaveBeenCalled();
+    expect(updateTag).not.toHaveBeenCalled();
   });
 
   it("refreshes both post lists when an earlier payment unlocks the post", async () => {
     axiosSecure.patch.mockResolvedValue({ data: { data: { hasAccess: true } } });
     await paymentPost("p1");
-    expect(revalidateTag.mock.calls.flat()).toEqual(["my-posts", "user-posts"]);
+    expect(updateTag.mock.calls.flat()).toEqual(["my-posts", "user-posts"]);
   });
 
   it("confirms a payment and refreshes both post lists", async () => {
     await confirmPaymentPost("p1");
     expect(axiosSecure.patch).toHaveBeenCalledWith("/api/posts/p1/payment/confirm");
-    expect(revalidateTag.mock.calls.flat()).toEqual(["my-posts", "user-posts"]);
+    expect(updateTag.mock.calls.flat()).toEqual(["my-posts", "user-posts"]);
   });
 
   it.each([
@@ -92,7 +92,7 @@ describe("writes", () => {
     axiosSecure.patch.mockRejectedValue(error);
     axiosSecure.delete.mockRejectedValue(error);
     await expect(call()).resolves.toEqual({ success: false, message: "Post not found" });
-    expect(revalidateTag).not.toHaveBeenCalled();
+    expect(updateTag).not.toHaveBeenCalled();
   });
 });
 
