@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "../helpers/e2e";
+import { expect, login, test } from "../helpers/e2e";
 import { fakeJwt } from "../helpers/jwt.mjs";
 
 const expired = () => fakeJwt({ expiresIn: -60 });
@@ -39,3 +39,17 @@ test("recovers when the API rejects the access token", async ({ page }) => {
   await page.goto("/profile");
   await expectOwnProfile(page);
 });
+
+// Such as after the password was changed on another device.
+for (const path of ["/", "/profile", "/followers", "/following", "/profile/friend"]) {
+  test(`sends visitors whose session was ended from ${path} to login`, async ({ page }) => {
+    await setTokens(page, fakeJwt({ rejected: true }), fakeJwt({ rejected: true }));
+    await page.goto(path);
+    await expect(page).toHaveURL("/login");
+    // The page no longer shows an account, and logging in works.
+    await expect(page.getByRole("button", { name: "Signup" })).toBeVisible();
+    expect(await page.context().cookies()).toEqual([]);
+    await login(page);
+    await expect(page).toHaveURL("/");
+  });
+}

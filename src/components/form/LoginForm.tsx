@@ -27,13 +27,14 @@ import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
 import { useRef } from "react";
+import { currentPasswordSchema } from "@/lib/password";
 import { useUserForgetPassword, useUserLogin } from "@/hooks/auth.hooks";
 
 const FormSchema = z.object({
   email: z.string().email({
     message: "Invalid email address",
   }),
-  password: z.string().min(4, "Must be at least 4 characters"),
+  password: currentPasswordSchema,
 });
 
 export function LoginForm() {

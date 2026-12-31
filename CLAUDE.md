@@ -40,6 +40,8 @@ src/
   services/<domain>Service/index.ts  # "use server" actions that call the API
   lib/apiUrl.ts           # API_URL, the only place that reads the backend address
   lib/apiResult.ts        # toFailure (services) and unwrap (hooks) carry error messages
+  lib/password.ts         # Zod rules for new and current passwords
+  lib/endedSession.ts     # throwOrLogin, for failed requests in server components
   lib/axiosInstance.ts    # axiosPublic, axiosSecure (adds token, retries on 401)
   provider/AuthProvider.tsx  # AuthContext: user, setUser
   proxy.ts                # (Next.js middleware) sends logged-out users to /login; covers the routes in its matcher
@@ -59,6 +61,7 @@ To add a feature:
 - Import with the `@/` alias (`src/`). Components are PascalCase files; hooks are `useXxx`; types usually start with `T` (`TPost`).
 - `src/lib/axiosInstance.ts` uses `cookies()` from `next/headers`, so it is server-only. Never import it in a `"use client"` file; go through a service.
 - Set token cookies only with `authCookieOptions()` from `src/lib/authCookies.ts` (`httpOnly`, and `secure` in production).
+- A password change ends all other sessions, before their tokens expire. `src/proxy.ts` only sees the expiry, so server components pass errors of `axiosSecure` to `throwOrLogin`, which redirects a 401 through `/session-ended` (deletes the cookies) to `/login`.
 - Use `axiosSecure` for authenticated calls. Use `fetch` in services only when Next caching (`next: { tags }` or `revalidate`) is needed; it does not add the token, so set the `Authorization` header yourself.
 - Two caches need refreshing after a write:
   - Next cache: `updateTag` in the service (tags `my-posts`, `user-posts`).
@@ -68,6 +71,7 @@ To add a feature:
 - The feed is an infinite query (`useGetAllPosts`): pages of 10, each starting after the last post of the page before.
 - Images: pass `File`s to the hook, which uploads them with `uploadImages` (JPEG, PNG, GIF or WebP, at most 4 MB each because of Vercel's request limit). Signup sends the picture to `signupUser`, because uploads need a login.
 - Use `EditorDialog` for every dialog with a text editor; it refuses blank text and stays open until the text is saved.
+- A post's `user` is `null` when its author deleted their account; show "Anonymous".
 - API responses wrap the payload in `data`, so query results are read as `userData?.data`.
 - Forms define a Zod `FormSchema` and use `zodResolver` with the `Form` components from `@/components/ui/form`.
 - Premium posts: the server sends a preview and `isLocked` until the user has paid. `PremiumUnlock` starts the payment, charges the card with Stripe, then asks the server to confirm it.

@@ -235,11 +235,37 @@ describe("signupUser", () => {
   });
 });
 
-it("changeUserPassword uses the authenticated client", async () => {
-  const payload = { oldPassword: "old1", newPassword: "new1" };
-  axiosSecure.post.mockResolvedValue({ data: { success: true } });
-  await changeUserPassword(payload);
-  expect(axiosSecure.post).toHaveBeenCalledWith("/api/auth/change-password", payload);
+describe("changeUserPassword", () => {
+  const payload = { oldPassword: "old1", newPassword: "new-secret" };
+
+  beforeEach(() => {
+    jar.store.set("accessToken", "old");
+    jar.store.set("refreshToken", "old");
+  });
+
+  it("continues the session with the new tokens", async () => {
+    axiosSecure.post.mockResolvedValue({
+      data: { success: true, token: "access", refreshToken: "refresh" },
+    });
+    await expect(changeUserPassword(payload)).resolves.toMatchObject({ success: true });
+    expect(axiosSecure.post).toHaveBeenCalledWith("/api/auth/change-password", payload);
+    expect(jar.store.get("accessToken")?.value).toBe("access");
+    expect(jar.store.get("refreshToken")?.value).toBe("refresh");
+    expect(jar.store.optionsOf("refreshToken")).toMatchObject({ httpOnly: true });
+  });
+
+  it("does not send the tokens to the browser", async () => {
+    axiosSecure.post.mockResolvedValue({
+      data: { success: true, token: "access", refreshToken: "refresh" },
+    });
+    expect(JSON.stringify(await changeUserPassword(payload))).not.toMatch(/access|refresh/);
+  });
+
+  it("keeps the tokens when the password is refused", async () => {
+    axiosSecure.post.mockRejectedValue(apiError(400, { message: "Old Password not matched" }));
+    await expect(changeUserPassword(payload)).resolves.toMatchObject({ success: false });
+    expect(jar.store.get("accessToken")?.value).toBe("old");
+  });
 });
 
 // Someone who forgot their password has no session to authenticate with.

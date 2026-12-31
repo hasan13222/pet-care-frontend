@@ -19,10 +19,11 @@ const archivist = { ...me, _id: "archivist", name: "Old Timer", email: "old@exam
 const posts = [];
 const startedPayments = new Set();
 
-// Like the real server: a premium post is only a preview until it is paid.
-const view = (post) => {
+// Like the real server: a premium post is only a preview until it is paid, and
+// nobody is told who else paid.
+const view = ({ accessUser, ...post }) => {
   const isLocked =
-    post.type === "premium" && post.user !== me && !post.accessUser.includes(me._id);
+    post.type === "premium" && post.user !== me && !accessUser.includes(me._id);
   if (!isLocked) return { ...post, isLocked };
   const text = post.description.replace(/<[^>]+>/g, "");
   return {
@@ -53,6 +54,8 @@ const addPost = (user, { description, type = "regular", category, image_attachme
 };
 // Enough older posts for a second page of the feed.
 for (let i = 1; i <= 12; i++) addPost(archivist, { description: `<p>Old post ${i}.</p>`, category: "story" });
+// The author of this one has deleted their account.
+addPost(null, { description: "<p>Goldfish remember faces</p>", category: "tip" });
 addPost(friend, { description: "<p>Brush your dog weekly</p>", category: "tip" });
 addPost(stranger, {
   description: "<p>Train your parrot with patience, rewards and THE SECRET WORD</p>",
@@ -61,28 +64,41 @@ addPost(stranger, {
   image_attachments: ["/parrot.png"],
 });
 
+// "secret" is shorter: an older account keeps its password.
+const isLongEnough = (password) => password?.length >= 8;
+
 const routes = [
   ["GET", /^\/health$/, () => ({})],
   ["POST", /^\/api\/auth\/login$/, ({ body }) =>
     body.email === me.email && body.password === "secret"
       ? { token: fakeJwt({ email: me.email }), refreshToken: fakeJwt(), data: me }
       : { status: 400, message: "Password not matched" }],
-  ["POST", /^\/api\/auth\/refresh-token$/, () => ({ data: { token: fakeJwt({ email: me.email }) } })],
+  ["POST", /^\/api\/auth\/refresh-token$/, ({ cookie }) =>
+    isAccepted(`Bearer ${cookie?.match(/refreshToken=([^;]+)/)?.[1]}`)
+      ? { data: { token: fakeJwt({ email: me.email }) } }
+      : { status: 401, message: "You are not authorized" }],
   ["POST", /^\/api\/auth\/signup$/, ({ body }) =>
     body.email === me.email
       ? { status: 409, message: "This email is already in use" }
-      : { data: body }],
+      : isLongEnough(body.password)
+        ? { data: body }
+        : { status: 400 }],
   ["POST", /^\/api\/auth\/change-password$/, ({ body }) =>
-    body.oldPassword === "secret" && body.newPassword
-      ? { data: {} }
+    body.oldPassword === "secret" && isLongEnough(body.newPassword)
+      ? { token: fakeJwt({ email: me.email, renewed: true }), refreshToken: fakeJwt({ renewed: true }), data: {} }
       : { status: 400, message: "Old Password not matched" }, "auth"],
   ["POST", /^\/api\/auth\/forget-password$/, ({ body }) =>
     body.email === me.email ? { data: {} } : { status: 404 }],
   ["POST", /^\/api\/auth\/reset-password$/, ({ body }) =>
-    body.token === "valid-reset-token" && body.newPassword ? { data: {} } : { status: 400 }],
+    body.token === "valid-reset-token" && isLongEnough(body.newPassword) ? { data: {} } : { status: 400 }],
   ["GET", /^\/api\/users$/, () => ({ data: [me, friend, stranger] }), "auth"],
   ["GET", /^\/api\/users\/followers\/\w+$/, () => ({ data: [] }), "auth"],
   ["GET", /^\/api\/users\/me$/, () => ({ data: me }), "auth"],
+  // Without phone and address, which only their owner may see.
+  ["GET", /^\/api\/users\/(friend|stranger|archivist)$/, ({ id }) => {
+    const { _id, name, following, createdAt } = [friend, stranger, archivist].find((u) => u._id === id);
+    return { data: { _id, name, following, createdAt } };
+  }, "auth"],
   ["PUT", /^\/api\/users\/me$/, ({ body }) => ({ data: Object.assign(me, body) }), "auth"],
   // A local path, so that the browser does not need the image host.
   ["POST", /^\/api\/uploads$/, ({ body, type }) =>
@@ -93,7 +109,7 @@ const routes = [
   ["GET", /^\/api\/posts\/my-post$/, () => ({ data: posts.filter((p) => p.user === me).map(view) }), "auth"],
   ["GET", /^\/api\/posts$/, ({ query }) => {
     const start = query.has("before") ? posts.findIndex((p) => p._id === query.get("before")) + 1 : 0;
-    const limit = Number(query.get("limit")) || posts.length;
+    const limit = Number(query.get("limit")) || 10;
     return { data: posts.slice(start, start + limit).map(view) };
   }, "auth"],
   ["POST", /^\/api\/posts$/, ({ body }) => ({ data: view(addPost(me, body)) }), "auth"],
@@ -158,6 +174,7 @@ createServer(async (req, res) => {
             id: path.match(pattern)[1],
             query,
             type,
+            cookie: req.headers.cookie,
           });
   }
   const { status = 200, ...payload } = result;

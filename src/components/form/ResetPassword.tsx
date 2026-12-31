@@ -15,10 +15,11 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
+import { newPasswordSchema } from "@/lib/password";
 import { useUserResetPassword } from "@/hooks/auth.hooks";
 
 const FormSchema = z.object({
-  newPassword: z.string().min(4, "Must be at least 4 characters"),
+  newPassword: newPasswordSchema,
 });
 
 export function ResetPasswordForm({ token }: { token: string | null }) {

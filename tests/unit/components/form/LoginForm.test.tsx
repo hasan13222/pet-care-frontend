@@ -51,9 +51,16 @@ it("rejects an invalid email", async () => {
   expect(login).not.toHaveBeenCalled();
 });
 
-it("rejects a password shorter than 4 characters", async () => {
+it("accepts a short password, which older accounts can have", async () => {
   await submit("owner@example.com", "abc");
-  expect(await screen.findByText(/at least 4 character/)).toBeInTheDocument();
+  await waitFor(() => expect(login).toHaveBeenCalled());
+});
+
+it("asks for a missing password", async () => {
+  render(<LoginForm />);
+  await userEvent.type(screen.getByLabelText("Email"), "owner@example.com");
+  await userEvent.click(screen.getByRole("button", { name: "Login" }));
+  expect(await screen.findByText("Enter your password")).toBeInTheDocument();
   expect(login).not.toHaveBeenCalled();
 });
 

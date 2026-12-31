@@ -15,11 +15,12 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
+import { currentPasswordSchema, newPasswordSchema } from "@/lib/password";
 import { useUserChangePassword } from "@/hooks/auth.hooks";
 
 const FormSchema = z.object({
-  oldPassword: z.string().min(4, "Must be at least 4 characters"),
-  newPassword: z.string().min(4, "Must be at least 4 characters"),
+  oldPassword: currentPasswordSchema,
+  newPassword: newPasswordSchema,
 });
 
 export function ChangePasswordForm() {

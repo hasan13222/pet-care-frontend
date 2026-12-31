@@ -12,13 +12,19 @@ export type TLoginData = {
   password: string;
 };
 
+type TSession = { token: string; refreshToken: string };
+
+const saveSession = async ({ token, refreshToken }: TSession) => {
+  const cookieStore = await cookies();
+  cookieStore.set("accessToken", token, authCookieOptions());
+  cookieStore.set("refreshToken", refreshToken, authCookieOptions());
+};
+
 export const loginUser = async (userData: TLoginData) => {
   try {
     const { data } = await axiosPublic.post("/api/auth/login", userData);
     if (data.success) {
-      const cookieStore = await cookies();
-      cookieStore.set("accessToken", data?.token, authCookieOptions());
-      cookieStore.set("refreshToken", data?.refreshToken, authCookieOptions());
+      await saveSession(data);
     }
 
     return data;
@@ -125,7 +131,13 @@ export const changeUserPassword = async (payload: TChangePassword) => {
       "/api/auth/change-password",
       payload
     );
-    return data;
+    // The change ended every session. The new tokens continue this one, and
+    // scripts in the browser must not see them.
+    const { token, refreshToken, ...result } = data;
+    if (token && refreshToken) {
+      await saveSession({ token, refreshToken });
+    }
+    return result;
   } catch (error) {
     return toFailure(error);
   }

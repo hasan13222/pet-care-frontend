@@ -3,7 +3,6 @@ import Image from "next/image";
 import React from "react";
 
 const PostImage = ({ postImages }: any) => {
-  console.log(postImages)
   return (
     <>
       <div className={`images grid ${postImages?.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>

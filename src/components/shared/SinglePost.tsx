@@ -28,24 +28,27 @@ const SinglePost = ({ postInfo, editOption = false }: any) => {
   const { mutate: follow } = useFollowUser(userData?.data._id);
   const { mutate: unfollow } = useUnFollowUser(userData?.data._id);
 
+  // Missing when the author has deleted their account.
+  const author = postInfo.user;
+  const isOtherUser = !!author && userData?.data._id !== author._id;
   const isUserFollowing = userData?.data.following.some(
-    (item: any) => item._id === postInfo?.user._id
+    (item: any) => item._id === author?._id
   );
 
   const handleUserContent = () => {
-    if (userData?.data._id !== postInfo.user._id && !isUserFollowing) {
+    if (isOtherUser && !isUserFollowing) {
       toast({ title: "please follow to see the user content" });
       return;
     }
-    router.push(`/profile/${postInfo.user._id}`);
+    router.push(`/profile/${author._id}`);
   };
 
   // follow unfollow
   function handleFollow() {
-    follow({ following: postInfo.user._id });
+    follow({ following: author._id });
   }
   function handleUnFollow() {
-    unfollow({ following: postInfo.user._id });
+    unfollow({ following: author._id });
   }
 
   return (
@@ -55,21 +58,25 @@ const SinglePost = ({ postInfo, editOption = false }: any) => {
           <div className="user flex items-center gap-2">
             <Image
               className="rounded-full border-2 border-secondary cursor-pointer"
-              src={postInfo.user.profile_picture || avatar}
+              src={author?.profile_picture || avatar}
               width={40}
               height={40}
               alt="profile picture"
             />
             <div className="user_details">
               <div className="flex items-center gap-2">
-                <h3
-                  onClick={handleUserContent}
-                  className="text-sm font-bold hover:underline cursor-pointer"
-                >
-                  {postInfo.user.name}
-                </h3>
+                {author ? (
+                  <h3
+                    onClick={handleUserContent}
+                    className="text-sm font-bold hover:underline cursor-pointer"
+                  >
+                    {author.name}
+                  </h3>
+                ) : (
+                  <h3 className="text-sm font-bold">Anonymous</h3>
+                )}
 
-                {userData?.data._id !== postInfo.user._id &&
+                {isOtherUser &&
                   isUserFollowing && (
                     <Button
                       onClick={handleUnFollow}
@@ -79,7 +86,7 @@ const SinglePost = ({ postInfo, editOption = false }: any) => {
                       UnFollow
                     </Button>
                   )}
-                {userData?.data._id !== postInfo.user._id &&
+                {isOtherUser &&
                   !isUserFollowing && (
                     <Button
                       onClick={handleFollow}

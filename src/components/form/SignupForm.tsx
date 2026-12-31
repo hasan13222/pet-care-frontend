@@ -19,13 +19,14 @@ import { toast } from "@/hooks/use-toast";
 import { useRef } from "react";
 import { useUserSignup } from "@/hooks/auth.hooks";
 import { IMAGE_TYPES } from "@/lib/imageFile";
+import { newPasswordSchema } from "@/lib/password";
 
 const FormSchema = z.object({
   email: z.string().email({
     message: "Invalid email address",
   }),
   name: z.string().min(2, "Must be at least 2 characters"),
-  password: z.string().min(4, "Must be at least 4 characters"),
+  password: newPasswordSchema,
   phone: z.string().optional(),
   address: z.string().optional(),
 });

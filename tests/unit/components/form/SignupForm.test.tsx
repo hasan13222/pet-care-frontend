@@ -10,12 +10,12 @@ vi.mock("@/hooks/auth.hooks", () => ({
 
 import { SignupForm } from "@/components/form/SignupForm";
 
-async function submit(name: string, picture?: File) {
+async function submit(name: string, picture?: File, password = "long-secret") {
   const user = userEvent.setup();
   render(<SignupForm />);
   await user.type(screen.getByLabelText("Name"), name);
   await user.type(screen.getByLabelText("Email"), "owner@example.com");
-  await user.type(screen.getByLabelText("Password"), "secret");
+  await user.type(screen.getByLabelText("Password"), password);
   if (picture) {
     await user.upload(screen.getByLabelText("Profile Picture"), picture);
   }
@@ -49,5 +49,11 @@ it("works without a picture and stays on the page until it succeeds", async () =
 it("rejects a one-letter name", async () => {
   await submit("S");
   expect(await screen.findByText(/at least 2 character/)).toBeInTheDocument();
+  expect(signup).not.toHaveBeenCalled();
+});
+
+it("rejects a password shorter than 8 characters", async () => {
+  await submit("Sam", undefined, "7-chars");
+  expect(await screen.findByText(/at least 8 character/)).toBeInTheDocument();
   expect(signup).not.toHaveBeenCalled();
 });

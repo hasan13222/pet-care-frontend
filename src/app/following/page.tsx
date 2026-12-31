@@ -1,11 +1,12 @@
 import { axiosSecure } from "@/lib/axiosInstance";
+import { throwOrLogin } from "@/lib/endedSession";
 import Image from "next/image";
 import avatar from "@/assets/images/man.png";
 import Link from "next/link";
 import FollowUser from "@/components/page/explore/FollowUser";
 export default async function page() {
 
-    const { data: user } = await axiosSecure.get("/api/users/me");
+    const { data: user } = await axiosSecure.get("/api/users/me").catch(throwOrLogin);
 
     return (
         <div className="flex flex-col gap-8 items-center my-3 px-1">

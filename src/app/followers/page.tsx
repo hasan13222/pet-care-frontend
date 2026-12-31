@@ -1,11 +1,12 @@
 import { axiosSecure } from "@/lib/axiosInstance";
+import { throwOrLogin } from "@/lib/endedSession";
 import Image from "next/image";
 import avatar from "@/assets/images/man.png";
 import Link from "next/link";
 import { getUserFollowers } from "@/services/userService";
 export default async function page() {
 
-    const { data: user } = await axiosSecure.get("/api/users/me");
+    const { data: user } = await axiosSecure.get("/api/users/me").catch(throwOrLogin);
     const followers = await getUserFollowers(user?.data?._id)
     return (
         <div className="flex flex-col gap-8 items-center my-3 px-2">
