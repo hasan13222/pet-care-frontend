@@ -5,7 +5,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-// import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -20,7 +19,7 @@ import { toast } from "@/hooks/use-toast";
 import { useUserResetPassword } from "@/hooks/auth.hooks";
 
 const FormSchema = z.object({
-  newPassword: z.string().min(4),
+  newPassword: z.string().min(4, "Must be at least 4 characters"),
 });
 
 export function ResetPasswordForm({ token }: { token: string | null }) {

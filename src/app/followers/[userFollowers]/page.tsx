@@ -1,4 +1,3 @@
-import { axiosSecure } from "@/lib/axiosInstance";
 import Image from "next/image";
 import avatar from "@/assets/images/man.png";
 import Link from "next/link";

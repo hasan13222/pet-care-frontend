@@ -2,7 +2,6 @@
 import Image from "next/image";
 import React from "react";
 import laughingDog from "@/assets/images/laughing-dog.jpg"
-import { ChangePasswordForm } from "@/components/form/ChangePassword";
 import { ResetPasswordForm } from "@/components/form/ResetPassword";
 import { useSearchParams } from "next/navigation";
 

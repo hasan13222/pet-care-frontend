@@ -14,7 +14,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-// import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -27,20 +26,17 @@ import {
 import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
-import { CustomError } from "@/types/errorType";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { useUserForgetPassword, useUserLogin } from "@/hooks/auth.hooks";
 
 const FormSchema = z.object({
   email: z.string().email({
     message: "Invalid email address",
   }),
-  password: z.string().min(4),
+  password: z.string().min(4, "Must be at least 4 characters"),
 });
 
 export function LoginForm() {
-  // const [login, { isLoading, isError, error }] = useLoginUserMutation();
-
   const { mutate: handleUserLogin, isPending } = useUserLogin();
 
   const router = useRouter();

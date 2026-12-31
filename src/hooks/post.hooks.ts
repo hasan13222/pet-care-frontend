@@ -51,11 +51,6 @@ export const useCreatePost = () => {
   });
 };
 
-// interface UpdatePost {
-//   id: string;
-//   body: Partial<TPost>
-// }
-
 export const useUpdatePost = (postId: string) => {
   const queryClient = useQueryClient();
   return useMutation<any, Error, Partial<TPost>>({
@@ -116,7 +111,6 @@ export const useInteractPost = (postId: string) => {
       unwrap(await interactPost(postId, payload.postBody, payload.query)),
     onSuccess: () => {
       queryclient.invalidateQueries({ queryKey: ["get_all_posts"] });
-      // toast({ title: "post interact success" });
     },
     onError: (error) => {
       toast({ title: "Something went wrong.", description: error.message });

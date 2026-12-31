@@ -5,7 +5,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-// import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -25,7 +24,7 @@ import { IMAGE_TYPES } from "@/lib/imageFile";
 import { profileText } from "@/lib/text";
 
 const FormSchema = z.object({
-  name: z.string().min(2),
+  name: z.string().min(2, "Must be at least 2 characters"),
   phone: z.string().optional(),
   address: z.string().optional(),
 });
