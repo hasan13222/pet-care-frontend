@@ -20,9 +20,6 @@ import { toast } from "@/hooks/use-toast";
 import { useUserChangePassword } from "@/hooks/auth.hooks";
 
 const FormSchema = z.object({
-  email: z.string().email({
-    message: "Invalid email address",
-  }),
   oldPassword: z.string().min(4),
   newPassword: z.string().min(4),
 });
@@ -39,7 +36,6 @@ export function ChangePasswordForm() {
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      email: "",
       oldPassword: "",
       newPassword: "",
     },
@@ -60,28 +56,13 @@ export function ChangePasswordForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <FormField
           control={form.control}
-          name="email"
-          render={({ field }) => (
-            <>
-              <FormItem>
-                <FormLabel>Email</FormLabel>
-                <FormControl>
-                  <Input placeholder="Email" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </>
-          )}
-        />
-        <FormField
-          control={form.control}
           name="oldPassword"
           render={({ field }) => (
             <>
               <FormItem>
                 <FormLabel>Old Password</FormLabel>
                 <FormControl>
-                  <Input placeholder="Old Password" {...field} />
+                  <Input type="password" placeholder="Old Password" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -96,7 +77,7 @@ export function ChangePasswordForm() {
               <FormItem>
                 <FormLabel>New Password</FormLabel>
                 <FormControl>
-                  <Input placeholder="New Password" {...field} />
+                  <Input type="password" placeholder="New Password" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

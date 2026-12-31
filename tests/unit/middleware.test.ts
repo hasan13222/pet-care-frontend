@@ -44,7 +44,10 @@ describe("with an expired access token", () => {
     expect(response.headers.get("x-middleware-request-cookie")).toBe(
       `accessToken=${renewed}`,
     );
-    expect(response.cookies.get("accessToken")?.value).toBe(renewed);
+    expect(response.cookies.get("accessToken")).toMatchObject({
+      value: renewed,
+      httpOnly: true,
+    });
   });
 
   it.each([
@@ -57,6 +60,13 @@ describe("with an expired access token", () => {
   });
 });
 
-it("covers the home and profile pages", () => {
-  expect(config.matcher).toEqual(["/profile/:path*", "/"]);
+it("covers every page that needs a login", () => {
+  expect(config.matcher).toEqual([
+    "/",
+    "/profile/:path*",
+    "/explore",
+    "/followers/:path*",
+    "/following/:path*",
+    "/change-password",
+  ]);
 });

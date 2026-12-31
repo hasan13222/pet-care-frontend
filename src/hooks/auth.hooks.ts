@@ -1,6 +1,6 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
-import { changeUserPassword, forgetUserPassword, loginUser, resetUserPassword, signupUser, TChangePassword, TLoginData, TResetPassword } from "@/services/authService";
+import { changeUserPassword, forgetUserPassword, loginUser, logout, resetUserPassword, signupUser, TChangePassword, TForgetPassword, TLoginData, TResetPassword } from "@/services/authService";
 import { useRouter } from "next/navigation";
 import { useContext } from "react";
 import { AuthContext } from "@/provider/AuthProvider";
@@ -19,6 +19,25 @@ export const useUserLogin = () => {
     },
     onError: (error) => {
       toast({ title: "Login error", description: error.message });
+    },
+  });
+};
+
+export const useUserLogout = () => {
+  const { setUser } = useContext(AuthContext);
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  return useMutation<void, Error, void>({
+    mutationKey: ["USER_LOGOUT"],
+    mutationFn: async () => await logout(),
+    onSuccess: () => {
+      setUser(null);
+      // The next person to log in must not see this account's data.
+      queryClient.removeQueries();
+      router.push("/login");
+    },
+    onError: (error) => {
+      toast({ title: "Logout error", description: error.message });
     },
   });
 };
@@ -58,7 +77,7 @@ export const useUserResetPassword = () => {
     mutationKey: ["USER_RESET_PASSWORD"],
     mutationFn: async (payload) => await resetUserPassword(payload),
     onSuccess: () => {
-      router.push('/');
+      router.push('/login');
       toast({ title: "reset password success" });
     },
     onError: (error) => {
@@ -68,7 +87,7 @@ export const useUserResetPassword = () => {
 }
 
 export const useUserForgetPassword = () => {
-  return useMutation<any, Error, Pick<TChangePassword, "email">>({
+  return useMutation<any, Error, TForgetPassword>({
     mutationKey: ["USER_FORGET_PASSWORD"],
     mutationFn: async (payload) => await forgetUserPassword(payload),
     onSuccess: () => {

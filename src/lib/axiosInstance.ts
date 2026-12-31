@@ -1,3 +1,4 @@
+import { authCookieOptions } from "@/lib/authCookies";
 import { getNewAccessToken } from "@/services/authService";
 import axios, { type InternalAxiosRequestConfig } from "axios"
 import { cookies } from "next/headers";
@@ -45,7 +46,7 @@ axiosSecure.interceptors.response.use(
 
       config.headers["Authorization"] = `Bearer ${accessToken}`;
       try {
-        cookies().set("accessToken", accessToken);
+        cookies().set("accessToken", accessToken, authCookieOptions());
       } catch {
         // Server components cannot set cookies while rendering. The retry still
         // works, and a later server action or middleware run saves a new token.

@@ -40,7 +40,7 @@ src/
   services/<domain>Service/index.ts  # "use server" actions that call the API
   lib/axiosInstance.ts    # axiosPublic, axiosSecure (adds token, retries on 401)
   provider/AuthProvider.tsx  # AuthContext: user, setUser
-  middleware.ts           # sends logged-out users to /login; covers only / and /profile/*
+  middleware.ts           # sends logged-out users to /login; covers the routes in its matcher
 ```
 
 Interactive data flow: client component → hook in `src/hooks` → server action in `src/services` → backend. Server components call services directly.
@@ -56,6 +56,7 @@ To add a feature:
 
 - Import with the `@/` alias (`src/`). Components are PascalCase files; hooks are `useXxx`; types usually start with `T` (`TPost`).
 - `src/lib/axiosInstance.ts` uses `cookies()` from `next/headers`, so it is server-only. Never import it in a `"use client"` file; go through a service.
+- Set token cookies only with `authCookieOptions()` from `src/lib/authCookies.ts` (`httpOnly`, and `secure` in production).
 - Use `axiosSecure` for authenticated calls. Use `fetch` in services only when Next caching (`next: { tags }` or `revalidate`) is needed; it does not add the token, so set the `Authorization` header yourself.
 - Two caches need refreshing after a write:
   - Next cache: `revalidateTag` in the service (tags `my-posts`, `user-posts`).

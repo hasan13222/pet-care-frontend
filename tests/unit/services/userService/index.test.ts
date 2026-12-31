@@ -6,6 +6,7 @@ vi.mock("@/lib/axiosInstance", () => ({ axiosSecure }));
 
 import {
   followUser,
+  getAllUsers,
   getCurrentUserProfile,
   getUserFollowers,
   unfollowUser,
@@ -37,12 +38,18 @@ it.each([
   });
 });
 
-it("fetches followers without caching", async () => {
-  vi.mocked(fetch).mockResolvedValue(Response.json({ data: [] }));
-  await expect(getUserFollowers("u1")).resolves.toEqual({ data: [] });
-  expect(fetch).toHaveBeenCalledWith("http://api.test/api/users/followers/u1", {
-    cache: "no-cache",
-  });
+it("lists users and followers as the logged-in user", async () => {
+  await expect(getAllUsers()).resolves.toEqual(ok.data);
+  await expect(getUserFollowers("u1")).resolves.toEqual(ok.data);
+  expect(axiosSecure.get.mock.calls).toEqual([
+    ["/api/users"],
+    ["/api/users/followers/u1"],
+  ]);
+});
+
+it("has no followers for a user that does not exist", async () => {
+  await expect(getUserFollowers(undefined)).resolves.toEqual({ data: [] });
+  expect(axiosSecure.get).not.toHaveBeenCalled();
 });
 
 it("rethrows request errors", async () => {

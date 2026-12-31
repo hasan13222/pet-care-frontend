@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { authCookieOptions } from "@/lib/authCookies";
 import { axiosPublic, axiosSecure } from "@/lib/axiosInstance";
 import { jwtDecode } from "jwt-decode";
 
@@ -13,8 +14,8 @@ export const loginUser = async (userData: TLoginData) => {
   try {
     const { data } = await axiosPublic.post("/api/auth/login", userData);
     if (data.success) {
-      cookies().set("accessToken", data?.token);
-      cookies().set("refreshToken", data?.refreshToken);
+      cookies().set("accessToken", data?.token, authCookieOptions());
+      cookies().set("refreshToken", data?.refreshToken, authCookieOptions());
     }
 
     return data;
@@ -46,7 +47,7 @@ export const getCurrentUser = async () => {
       if (!token) {
         return null;
       }
-      cookies().set("accessToken", token);
+      cookies().set("accessToken", token, authCookieOptions());
       decodedToken = await jwtDecode(token);
       return decodedToken;
     }
@@ -83,7 +84,6 @@ export const getNewAccessToken = async () => {
 };
 
 export type TChangePassword = {
-  email: string;
   oldPassword: string;
   newPassword: string;
 };
@@ -101,12 +101,13 @@ export const changeUserPassword = async (payload: TChangePassword) => {
 };
 
 export type TResetPassword = {
+  token: string;
   newPassword: string;
 };
 
 export const resetUserPassword = async (payload: TResetPassword) => {
   try {
-    const { data } = await axiosSecure.post(
+    const { data } = await axiosPublic.post(
       "/api/auth/reset-password",
       payload
     );
@@ -116,9 +117,13 @@ export const resetUserPassword = async (payload: TResetPassword) => {
   }
 };
 
-export const forgetUserPassword = async (payload: Pick<TChangePassword, "email">) => {
+export type TForgetPassword = {
+  email: string;
+};
+
+export const forgetUserPassword = async (payload: TForgetPassword) => {
   try {
-    const { data } = await axiosSecure.post(
+    const { data } = await axiosPublic.post(
       "/api/auth/forget-password",
       payload
     );

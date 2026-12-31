@@ -1,3 +1,4 @@
+import { authCookieOptions } from '@/lib/authCookies';
 import { getNewAccessToken } from '@/services/authService';
 import { jwtDecode } from 'jwt-decode';
 import { NextResponse } from 'next/server'
@@ -25,11 +26,18 @@ export async function middleware(request: NextRequest) {
     // the page through the request and to the browser through the response.
     request.cookies.set('accessToken', renewedToken);
     const response = NextResponse.next({ request: { headers: request.headers } });
-    response.cookies.set('accessToken', renewedToken);
+    response.cookies.set('accessToken', renewedToken, authCookieOptions());
     return response;
 }
  
 // See "Matching Paths" below to learn more
 export const config = {
-  matcher: ['/profile/:path*', '/'],
+  matcher: [
+    '/',
+    '/profile/:path*',
+    '/explore',
+    '/followers/:path*',
+    '/following/:path*',
+    '/change-password',
+  ],
 }

@@ -69,6 +69,7 @@ describe("after a 401", () => {
 
     expect(config.headers.Authorization).toBe("Bearer renewed");
     expect(jar.store.get("accessToken")?.value).toBe("renewed");
+    expect(jar.store.optionsOf("accessToken")).toMatchObject({ httpOnly: true });
     expect(adapter).toHaveBeenCalledTimes(2);
   });
 

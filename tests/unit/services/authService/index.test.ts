@@ -13,10 +13,12 @@ vi.mock("next/headers", () => ({ cookies: () => jar.store }));
 
 import {
   changeUserPassword,
+  forgetUserPassword,
   getCurrentUser,
   getNewAccessToken,
   loginUser,
   logout,
+  resetUserPassword,
   signupUser,
 } from "@/services/authService";
 
@@ -39,6 +41,23 @@ describe("loginUser", () => {
     expect(axiosPublic.post).toHaveBeenCalledWith("/api/auth/login", credentials);
     expect(jar.store.get("accessToken")?.value).toBe("access");
     expect(jar.store.get("refreshToken")?.value).toBe("refresh");
+  });
+
+  it.each([
+    ["production", true],
+    ["development", false],
+  ])("hides the tokens from scripts, and in %s sets secure to %s", async (env, secure) => {
+    vi.stubEnv("NODE_ENV", env as "production");
+    axiosPublic.post.mockResolvedValue({
+      data: { success: true, token: "access", refreshToken: "refresh" },
+    });
+
+    await loginUser(credentials);
+    vi.unstubAllEnvs();
+
+    for (const name of ["accessToken", "refreshToken"]) {
+      expect(jar.store.optionsOf(name)).toMatchObject({ httpOnly: true, secure });
+    }
   });
 
   it("stores nothing when the API reports failure", async () => {
@@ -89,6 +108,7 @@ describe("getCurrentUser", () => {
       email: "renewed@example.com",
     });
     expect(jar.store.get("accessToken")?.value).toBe(renewed);
+    expect(jar.store.optionsOf("accessToken")).toMatchObject({ httpOnly: true });
   });
 
   it("returns null when both tokens have expired", async () => {
@@ -157,10 +177,24 @@ it("signupUser posts without authentication", async () => {
 });
 
 it("changeUserPassword uses the authenticated client", async () => {
-  const payload = { email: "a@example.com", oldPassword: "old1", newPassword: "new1" };
+  const payload = { oldPassword: "old1", newPassword: "new1" };
   axiosSecure.post.mockResolvedValue({ data: { success: true } });
   await changeUserPassword(payload);
   expect(axiosSecure.post).toHaveBeenCalledWith("/api/auth/change-password", payload);
+});
+
+// Someone who forgot their password has no session to authenticate with.
+it("resets a password without a session", async () => {
+  axiosPublic.post.mockResolvedValue({ data: { success: true } });
+  const payload = { token: "from-email", newPassword: "new1" };
+
+  await forgetUserPassword({ email: "a@example.com" });
+  await resetUserPassword(payload);
+
+  expect(axiosPublic.post.mock.calls).toEqual([
+    ["/api/auth/forget-password", { email: "a@example.com" }],
+    ["/api/auth/reset-password", payload],
+  ]);
 });
 
 it("logout removes both tokens", async () => {

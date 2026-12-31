@@ -28,6 +28,13 @@ beforeEach(() => {
   push.mockReset();
 });
 
+it("starts empty and hides the password", () => {
+  render(<LoginForm />);
+  expect(screen.getByLabelText("Email")).toHaveValue("");
+  expect(screen.getByLabelText("Password")).toHaveValue("");
+  expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
+});
+
 it("submits valid credentials", async () => {
   await submit("owner@example.com", "secret");
   await waitFor(() =>
