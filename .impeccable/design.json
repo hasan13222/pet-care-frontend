@@ -1,0 +1,413 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T16:20:28Z",
+  "title": "Design System: PTC",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Collar Blue",
+        "canonical": "#3a6496",
+        "tonalRamp": [
+          "oklch(15% 0.051 254)",
+          "oklch(27% 0.075 254)",
+          "oklch(38% 0.093 254)",
+          "oklch(50% 0.093 254)",
+          "oklch(61% 0.089 254)",
+          "oklch(73% 0.070 254)",
+          "oklch(84% 0.042 254)",
+          "oklch(95% 0.019 254)"
+        ]
+      },
+      "primary-soft": {
+        "role": "primary",
+        "displayName": "Collar Blue Tint",
+        "canonical": "#e6eef6",
+        "tonalRamp": [
+          "oklch(15% 0.008 248)",
+          "oklch(27% 0.011 248)",
+          "oklch(38% 0.014 248)",
+          "oklch(50% 0.014 248)",
+          "oklch(61% 0.013 248)",
+          "oklch(73% 0.010 248)",
+          "oklch(84% 0.006 248)",
+          "oklch(95% 0.003 248)"
+        ]
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Orchid",
+        "canonical": "#d2a1d6",
+        "tonalRamp": [
+          "oklch(15% 0.050 324)",
+          "oklch(27% 0.073 324)",
+          "oklch(38% 0.091 324)",
+          "oklch(50% 0.091 324)",
+          "oklch(61% 0.087 324)",
+          "oklch(73% 0.069 324)",
+          "oklch(84% 0.041 324)",
+          "oklch(95% 0.018 324)"
+        ]
+      },
+      "secondary-soft": {
+        "role": "secondary",
+        "displayName": "Orchid Tint",
+        "canonical": "#f7ebf6",
+        "tonalRamp": [
+          "oklch(15% 0.011 328)",
+          "oklch(27% 0.016 328)",
+          "oklch(38% 0.019 328)",
+          "oklch(50% 0.019 328)",
+          "oklch(61% 0.018 328)",
+          "oklch(73% 0.015 328)",
+          "oklch(84% 0.009 328)",
+          "oklch(95% 0.004 328)"
+        ]
+      },
+      "accent": {
+        "role": "tertiary",
+        "displayName": "Mulberry",
+        "canonical": "#a34d7b",
+        "tonalRamp": [
+          "oklch(15% 0.069 349)",
+          "oklch(27% 0.101 349)",
+          "oklch(38% 0.126 349)",
+          "oklch(50% 0.126 349)",
+          "oklch(61% 0.120 349)",
+          "oklch(73% 0.094 349)",
+          "oklch(84% 0.057 349)",
+          "oklch(95% 0.025 349)"
+        ]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Morning Mist",
+        "canonical": "#f6f9fb",
+        "tonalRamp": [
+          "oklch(15% 0.002 236)",
+          "oklch(27% 0.003 236)",
+          "oklch(38% 0.004 236)",
+          "oklch(50% 0.004 236)",
+          "oklch(61% 0.004 236)",
+          "oklch(73% 0.003 236)",
+          "oklch(84% 0.002 236)",
+          "oklch(95% 0.001 236)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(27% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(50% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(73% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "paragraph": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0a1016",
+        "tonalRamp": [
+          "oklch(15% 0.009 249)",
+          "oklch(27% 0.013 249)",
+          "oklch(38% 0.016 249)",
+          "oklch(50% 0.016 249)",
+          "oklch(61% 0.015 249)",
+          "oklch(73% 0.012 249)",
+          "oklch(84% 0.007 249)",
+          "oklch(95% 0.003 249)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "canonical": "#51606f",
+        "tonalRamp": [
+          "oklch(15% 0.017 248)",
+          "oklch(27% 0.024 248)",
+          "oklch(38% 0.030 248)",
+          "oklch(50% 0.030 248)",
+          "oklch(61% 0.029 248)",
+          "oklch(73% 0.023 248)",
+          "oklch(84% 0.014 248)",
+          "oklch(95% 0.006 248)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Pale Line",
+        "canonical": "#d8e1ea",
+        "tonalRamp": [
+          "oklch(15% 0.009 248)",
+          "oklch(27% 0.013 248)",
+          "oklch(38% 0.016 248)",
+          "oklch(50% 0.016 248)",
+          "oklch(61% 0.015 248)",
+          "oklch(73% 0.012 248)",
+          "oklch(84% 0.007 248)",
+          "oklch(95% 0.003 248)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Field Line",
+        "canonical": "#74879a",
+        "tonalRamp": [
+          "oklch(15% 0.020 248)",
+          "oklch(27% 0.029 248)",
+          "oklch(38% 0.036 248)",
+          "oklch(50% 0.036 248)",
+          "oklch(61% 0.035 248)",
+          "oklch(73% 0.027 248)",
+          "oklch(84% 0.016 248)",
+          "oklch(95% 0.007 248)"
+        ]
+      },
+      "danger": {
+        "role": "error",
+        "displayName": "Warning Red",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "oklch(15% 0.100 30)",
+          "oklch(27% 0.146 30)",
+          "oklch(38% 0.182 30)",
+          "oklch(50% 0.182 30)",
+          "oklch(61% 0.173 30)",
+          "oklch(73% 0.137 30)",
+          "oklch(84% 0.082 30)",
+          "oklch(95% 0.036 30)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "\"PTC\" in the header only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Titles of account pages and message pages."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Profile names, user-list titles, and first-level headings inside a post."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Dialog titles, \"You May Follow\", and lower headings inside a post."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The sentence under the photo on account pages, up to 40 characters wide."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Post text. The reading column keeps lines to about 566px."
+      },
+      "body-sm": {
+        "displayName": "Small body",
+        "purpose": "Comments, helper text and summary numbers."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, form labels and post actions. Author names use the same size at 600."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Dates and joined dates. Chips and the phone navigation use it at 500."
+      }
+    },
+    "shadows": [
+      {
+        "name": "menu",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "purpose": "The account menu and select lists."
+      },
+      {
+        "name": "overlay",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Dialogs and toasts."
+      }
+    ],
+    "motion": [
+      {
+        "name": "color-change",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Hover and pressed colors on buttons, links and actions."
+      },
+      {
+        "name": "dialog",
+        "value": "200ms",
+        "purpose": "Dialog fade and 95% scale; only the fade remains with reduced motion."
+      },
+      {
+        "name": "loading-pulse",
+        "value": "2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        "purpose": "Loading placeholders, only when motion is allowed."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action: Post, Follow, Login, Signup.",
+      "html": "<button class=\"ds-btn-primary\">Follow</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 40px; padding: 8px 16px; border: 0; border-radius: 6px; font-family: 'Geist Sans', system-ui, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; transition: color .15s cubic-bezier(.4,0,.2,1), background-color .15s cubic-bezier(.4,0,.2,1); background: #3a6496; color: #fff; } .ds-btn-primary:hover, .ds-btn-primary:active { background: rgb(58 100 150 / .9); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3a6496; } .ds-btn-primary:disabled { opacity: .5; pointer-events: none; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Second choices: Unfollow, Cancel.",
+      "html": "<button class=\"ds-btn-outline\">Unfollow</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 40px; padding: 8px 16px; border: 0; border-radius: 6px; font-family: 'Geist Sans', system-ui, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; transition: color .15s cubic-bezier(.4,0,.2,1), background-color .15s cubic-bezier(.4,0,.2,1); background: #fff; color: #0a1016; border: 1px solid #d8e1ea; } .ds-btn-outline:hover, .ds-btn-outline:active { background: #e6eef6; color: #3a6496; } .ds-btn-outline:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3a6496; } .ds-btn-outline:disabled { opacity: .5; pointer-events: none; }"
+    },
+    {
+      "name": "Link Button",
+      "kind": "button",
+      "refersTo": "button-link",
+      "description": "Quiet text actions, such as unlocking a post.",
+      "html": "<button class=\"ds-btn-link\">See Full Content for $20</button>",
+      "css": ".ds-btn-link { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 40px; padding: 8px 16px; border: 0; border-radius: 6px; font-family: 'Geist Sans', system-ui, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; transition: color .15s cubic-bezier(.4,0,.2,1), background-color .15s cubic-bezier(.4,0,.2,1); background: transparent; color: #3a6496; text-underline-offset: 4px; } .ds-btn-link:hover, .ds-btn-link:active { text-decoration: underline; } .ds-btn-link:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3a6496; } .ds-btn-link:disabled { opacity: .5; pointer-events: none; }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "The final delete button in a dialog.",
+      "html": "<button class=\"ds-btn-danger\">Delete</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 40px; padding: 8px 16px; border: 0; border-radius: 6px; font-family: 'Geist Sans', system-ui, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; transition: color .15s cubic-bezier(.4,0,.2,1), background-color .15s cubic-bezier(.4,0,.2,1); background: #b42318; color: #fff; } .ds-btn-danger:hover, .ds-btn-danger:active { background: rgb(180 35 24 / .9); } .ds-btn-danger:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3a6496; } .ds-btn-danger:disabled { opacity: .5; pointer-events: none; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Form fields with a label above.",
+      "html": "<label class=\"ds-field\">Email<input class=\"ds-input\" type=\"email\" placeholder=\"Email\"></label>",
+      "css": ".ds-field { display: grid; gap: 8px; font-family: 'Geist Sans', system-ui, sans-serif; font-size: 14px; line-height: 14px; font-weight: 500; color: #0a1016; } .ds-input { box-sizing: border-box; width: 100%; height: 40px; padding: 8px 12px; border: 1px solid #74879a; border-radius: 6px; background: #fff; color: #0a1016; font-family: 'Geist Sans', system-ui, sans-serif; font-size: 14px; } .ds-input[aria-invalid=true] { border-color: #b42318; } .ds-input::placeholder { color: #51606f; } .ds-input:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3a6496; } .ds-input:disabled { opacity: .5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Category Chip",
+      "kind": "chip",
+      "refersTo": "chip-category",
+      "description": "Says that a post is a Tip or a Story.",
+      "html": "<span class=\"ds-chip-tip\"><svg aria-hidden=\"true\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/></svg> Tip</span>",
+      "css": ".ds-chip-tip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; font-family: 'Geist Sans', system-ui, sans-serif; font-size: 12px; line-height: 16px; font-weight: 500; background: #e6eef6; color: #3a6496; }"
+    },
+    {
+      "name": "Premium Chip",
+      "kind": "chip",
+      "refersTo": "chip-premium",
+      "description": "Marks a post that is paid for once.",
+      "html": "<span class=\"ds-chip-premium\"><svg aria-hidden=\"true\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\"/><path d=\"m9 12 2 2 4-4\"/></svg> Premium</span>",
+      "css": ".ds-chip-premium { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; font-family: 'Geist Sans', system-ui, sans-serif; font-size: 12px; line-height: 16px; font-weight: 500; background: #f7ebf6; color: #a34d7b; }"
+    },
+    {
+      "name": "Navigation Links",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Header links from 640px; the active page is tinted.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link ds-nav-active\" href=\"#\" aria-current=\"page\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg> Home</a><a class=\"ds-nav-link\" href=\"#\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg> Explore</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 4px; } .ds-nav-link { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 6px; color: #51606f; text-decoration: none; font-family: 'Geist Sans', system-ui, sans-serif; font-size: 14px; font-weight: 500; transition: color .15s, background-color .15s; } .ds-nav-active, .ds-nav-link:hover, .ds-nav-link:active { background: #e6eef6; color: #3a6496; } .ds-nav-link:focus-visible { outline: none; box-shadow: 0 0 0 2px #3a6496; }"
+    },
+    {
+      "name": "Post Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The signature component: author, chips, text and actions.",
+      "html": "<article class=\"ds-post\"><div class=\"ds-post-head\"><span class=\"ds-avatar\"></span><div><strong class=\"ds-author\">Author name</strong><span class=\"ds-date\">Date</span></div></div><p class=\"ds-post-text\">Post text goes here.</p><div class=\"ds-post-actions\"><button class=\"ds-action ds-action-on\" aria-pressed=\"true\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 10v12\"/><path d=\"M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z\"/></svg> 3 Like</button><button class=\"ds-action\" aria-pressed=\"false\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 14V2\"/><path d=\"M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z\"/></svg> Dislike</button></div></article>",
+      "css": ".ds-post { box-sizing: border-box; max-width: 600px; padding: 16px; border: 1px solid #d8e1ea; border-radius: 8px; background: #fff; color: #0a1016; font-family: 'Geist Sans', system-ui, sans-serif; } .ds-post-head { display: flex; align-items: center; gap: 12px; } .ds-avatar { box-sizing: border-box; width: 40px; height: 40px; border: 2px solid #d2a1d6; border-radius: 9999px; background: #e6eef6; } .ds-author { display: block; font-size: 14px; line-height: 20px; font-weight: 600; } .ds-date { font-size: 12px; line-height: 16px; color: #51606f; } .ds-post-text { margin: 12px 0; font-size: 16px; line-height: 1.625; } .ds-post-actions { display: flex; gap: 4px; padding-top: 8px; border-top: 1px solid #d8e1ea; } .ds-action { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #51606f; font-family: 'Geist Sans', system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: color .15s, background-color .15s; } .ds-action-on, .ds-action:hover, .ds-action:active { background: #e6eef6; color: #3a6496; } .ds-action:focus-visible { outline: none; box-shadow: 0 0 0 2px #3a6496; }"
+    },
+    {
+      "name": "Comment",
+      "kind": "custom",
+      "refersTo": "comment",
+      "description": "A comment bubble inside a post card.",
+      "html": "<div class=\"ds-comment\"><strong class=\"ds-comment-name\">Author name <span class=\"ds-comment-date\">Date</span></strong><div>Comment text goes here.</div><button class=\"ds-reply\">Reply</button></div>",
+      "css": ".ds-comment { padding: 8px 12px; border-radius: 6px; background: #f6f9fb; color: #0a1016; font-family: 'Geist Sans', system-ui, sans-serif; font-size: 14px; line-height: 20px; } .ds-comment-name { font-weight: 500; } .ds-comment-date { font-size: 12px; font-weight: 400; color: #51606f; } .ds-reply { min-width: 28px; min-height: 28px; padding: 0; border: 0; border-radius: 4px; background: none; color: #3a6496; font-family: 'Geist Sans', system-ui, sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; } .ds-reply:hover, .ds-reply:active { text-decoration: underline; } .ds-reply:focus-visible { outline: none; box-shadow: 0 0 0 2px #3a6496; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Neighbourhood Noticeboard",
+    "overview": "PTC looks like a well-kept noticeboard shared by neighbours. Each post is a plain white card pinned to a pale blue-grey page, with a name, a date and a small label saying what kind of note it is. The board stays quiet so that the pets, tips and stories are what people notice.\n\nThe mood is calm, friendly and tidy. Calm comes from one family of cool, soft surfaces and a single blue for actions. Friendliness comes from people's pictures, orchid-ringed avatars, pet photographs and plain wording. Tidiness comes from thin borders, small corners and one card pattern used everywhere.\n\nThe system rejects cartoon pet clutter, pushy premium selling and clinical coldness. The one paw icon beside the wordmark is enough decoration, a locked post is labelled rather than advertised, and real pet pictures keep the cool palette from feeling sterile.",
+    "keyCharacteristics": [
+      "White bordered cards on a pale blue-grey page.",
+      "Blue for actions and selection; orchid and mulberry only as small accents.",
+      "One sans-serif family, with hierarchy from weight and small size steps.",
+      "A narrow reading column of about 600px at every screen size.",
+      "Navigation in the header on wide screens and in a labelled bottom bar on phones."
+    ],
+    "rules": [
+      {
+        "name": "The One Working Blue Rule",
+        "body": "Actions, links, selected states and focus use Collar Blue; deleting uses Warning Red. Tip and Story chips are the only blue labels that do nothing when pressed.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Premium Rule",
+        "body": "Premium is marked by one small Orchid Tint chip. Mulberry and Orchid Tint belong to it alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ring, Not Text Rule",
+        "body": "Orchid is for rings and selection, never for text or icons.",
+        "section": "colors"
+      },
+      {
+        "name": "The Post Is the Largest Reading Text Rule",
+        "body": "In a feed card, post text is 1rem and everything around it is smaller.",
+        "section": "typography"
+      },
+      {
+        "name": "The Steady Numbers Rule",
+        "body": "Counts in profiles and summaries use tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Feed Keeps Its Width Rule",
+        "body": "Extra screen space goes to the side columns and margins, never to a feed column wider than 600px.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "Do put page content in the standard card: white, 8px corners, 1px #d8e1ea border and 16px padding.",
+      "Do use #3a6496 for actions, links, selected states and focus rings, and #b42318 for deleting.",
+      "Do keep the 2px focus ring on every control.",
+      "Do write a label beside or below navigation, chip and post-action icons, and give icon-only buttons an accessible name.",
+      "Do keep the feed column at 600px or less.",
+      "Do let real pet pictures bring the warmth.",
+      "Do use the color tokens in `tailwind.config.ts` for new work."
+    ],
+    "donts": [
+      "Don't outline a form field in #d8e1ea; it is too faint. Use #74879a.",
+      "Don't add cartoon pet clutter: paw-print patterns, bone-shaped buttons or mascots around the content. The paw beside the wordmark is the only one.",
+      "Don't sell premium pushily: no gold gradients, countdowns or loud banners around locked posts.",
+      "Don't let the cool palette turn clinical: no sterile medical styling without pictures or people.",
+      "Don't set text or icons in #d2a1d6.",
+      "Don't use #a34d7b or #f7ebf6 for anything except Premium.",
+      "Don't nest a bordered card inside another card; use dividers or a #f6f9fb bubble."
+    ]
+  }
+}

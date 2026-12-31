@@ -17,7 +17,8 @@ const config: Config = {
 			background: '#f6f9fb',
 			paragraph: '#0a1016',
 			muted: '#51606f',
-			line: '#d8e1ea',
+			// `strong` outlines form fields (at least 3:1); DEFAULT is for cards and dividers.
+			line: { DEFAULT: '#d8e1ea', strong: '#74879a' },
 			danger: '#b42318',
   		},
   		fontFamily: {
