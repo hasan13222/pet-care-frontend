@@ -10,7 +10,7 @@ Social app where pet owners share tips and stories, follow each other, comment, 
 - Forms: react-hook-form with Zod; rich text with `react-quill`
 - Auth: JWT access and refresh tokens in cookies, read with `jwt-decode`
 - Integrations: Stripe (premium posts), imgbb (image hosting)
-- Package manager: npm; CI uses Node 22 (no version is pinned in the repo)
+- Package manager: npm; Node 22 in CI and on Vercel (`engines` in `package.json` overrides the Vercel project setting)
 
 ## Commands
 
